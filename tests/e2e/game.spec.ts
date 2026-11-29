@@ -339,7 +339,7 @@ test('construction confirmed directly on 3D world consumes budget and visibly pr
   await page.getByRole('button',{name:'Select buildable site'}).click();
   const hud=page.getByTestId('world-build-card');
   await hud.getByRole('button',{name:'3D preview Water recovery'}).click();
-  await hud.getByRole('button',{name:'Confirm 3D build Water recovery'}).click();
+  await hud.getByRole('button',{name:'3D confirm Water recovery construction'}).click();
   await expect(page.locator('.game-stat').first()).toContainText('900');
   await expect(page.locator('.event-panel')).toContainText('water_reuse queued');
   await expect(hud).toHaveAttribute('data-site-state','building');

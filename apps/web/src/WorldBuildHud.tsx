@@ -89,7 +89,7 @@ export function WorldBuildHud({
           </div>
           {risk&&<p className="world-build-risk" role="note">{result.riskFlags.join(' · ')}</p>}
           <button type="button" className="world-build-confirm" disabled={!canCommit}
-            aria-label={'Confirm 3D build '+option?.label}
+            aria-label={'3D confirm '+option?.label+' construction'}
             onClick={()=>onBuild(option.kind)}>CONFIRM BUILD IN WORLD</button>
         </div>:<p className="world-build-blocked" role="status">{result&&!result.accepted?result.reasonCode+': '+result.message:'No available build plan'}</p>}
         <span className="world-build-caption">PREVIEW IS READ-ONLY · ACTUAL BUILD USES SIMCORE</span>
