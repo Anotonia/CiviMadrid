@@ -141,7 +141,7 @@ jobs:
       - name: Checkout pinned integrated playable candidate
         uses: actions/checkout@v4
         with:
-          ref: 72049552c15cf100fe1df27ddfed14fb933f04ea
+          ref: a9f5ff7ca1407a1083b413c9d60942ec15417639
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -165,6 +165,9 @@ jobs:
           test -s tests/e2e/test-results/synthetic-water-completed.png
           test -s tests/e2e/test-results/decision-preview-comparison.png
           test -s tests/e2e/test-results/decision-preview-final-quarter.png
+          test -s tests/e2e/test-results/in-world-construction-preview.png
+          test -s tests/e2e/test-results/in-world-construction-active.png
+          test -s tests/e2e/test-results/in-world-construction-finished.png
           echo "Independent QA: new real-3D camera and synthetic building-stage screenshots present"
       - name: Upload real browser screenshot and trace evidence
         if: always()
