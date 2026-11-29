@@ -252,3 +252,52 @@ test('synthetic building under construction updates through authoritative quarte
   await page.screenshot({path:'test-results/synthetic-water-completed.png',fullPage:true});
   expect(errors).toEqual([]);
 });
+
+
+test('decision preview compares three choices without changing treasury or command log',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Play synthetic'}).click();
+  await page.getByRole('button',{name:'Select buildable site'}).click();
+  const panel=page.getByTestId('decision-preview');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('PREVIEW ONLY');
+  await expect(panel.getByRole('button',{name:'Preview Solar field'})).toHaveAttribute('aria-pressed','true');
+  await expect(panel.locator('.decision-detail-title')).toContainText('projected Q1');
+  const power=panel.locator('.decision-metrics tbody tr').filter({hasText:'Power balance'});
+  await expect(power).toContainText('+95');
+  await panel.getByRole('button',{name:'Preview Water recovery'}).click();
+  await expect(panel.locator('.decision-detail-title')).toContainText('projected Q2');
+  const water=panel.locator('.decision-metrics tbody tr').filter({hasText:'Water balance'});
+  await expect(water).toContainText('+65');
+  await expect(power).toContainText('-14');
+  await panel.getByRole('button',{name:'Preview New housing'}).click();
+  await expect(panel.locator('.decision-risks')).toContainText('Water deficit');
+  await expect(panel.locator('.decision-risks')).toContainText('Some dwellings lack essential services');
+  await expect(page.locator('.game-hud-title')).toContainText('QUARTER 0 OF 12');
+  await expect(page.locator('.game-stat').first()).toContainText('1,000');
+  await expect(page.locator('.event-panel')).toContainText('0 LOGGED');
+  await page.screenshot({path:'test-results/decision-preview-comparison.png',fullPage:true});
+  await page.getByRole('button',{name:'Build Solar field'}).click();
+  await expect(page.locator('.game-stat').first()).toContainText('920');
+  await expect(panel.locator('.decision-unavailable')).toContainText('CELL_OCCUPIED');
+  await page.getByRole('button',{name:/ADVANCE QUARTER/}).click();
+  await expect(page.locator('.game-stat').nth(2)).toContainText('155');
+  expect(errors).toEqual([]);
+});
+
+test('preview discloses an unfinished water facility at the final quarter',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Play synthetic'}).click();
+  await page.getByRole('button',{name:'Select buildable site'}).click();
+  for(let turn=0;turn<11;turn++)await page.getByRole('button',{name:/ADVANCE QUARTER/}).click();
+  const panel=page.getByTestId('decision-preview');
+  await panel.getByRole('button',{name:'Preview Water recovery'}).click();
+  await expect(panel).toContainText('PARTIAL PROJECTION');
+  await expect(panel).toContainText('Not complete by campaign horizon');
+  await expect(panel).toContainText('Construction not complete within comparable forecast');
+  await expect(page.locator('.game-hud-title')).toContainText('QUARTER 11 OF 12');
+  await expect(page.locator('.game-stat').first()).toContainText('1,000');
+  await page.screenshot({path:'test-results/decision-preview-final-quarter.png',fullPage:true});
+});
