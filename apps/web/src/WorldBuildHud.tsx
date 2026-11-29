@@ -80,7 +80,7 @@ export function WorldBuildHud({
         {occupied?<div className="world-build-occupied" role="status">
           <strong>{occupation?.improvement.replace('_',' ').toUpperCase()}</strong>
           <span>{underConstruction?`${occupation?.constructionTurnsRemaining} quarter(s) to completion`:'Finished construction · effects modeled by the engine'}</span>
-        </div>:result?.accepted?<div className="world-build-outcome" aria-live="polite">
+        </div>:option&&result?.accepted?<div className="world-build-outcome" aria-live="polite">
           <div className="world-build-cost"><b>{result.costKeur} k€</b><span>{result.buildTurns}Q BUILD · {result.completionReached?'READY Q'+result.completionTurn:'UNFINISHED BY Q12'}</span></div>
           <div className="world-build-deltas">
             <span>WATER <b>{format(result.impact.waterBalanceM3PerDay)} m³/d</b></span>
