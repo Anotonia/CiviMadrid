@@ -141,7 +141,7 @@ jobs:
       - name: Checkout pinned integrated playable candidate
         uses: actions/checkout@v4
         with:
-          ref: eca01ccda2c94965a0a5881f4d40a366790f7304
+          ref: 86278a9b75696ad77f041f4a6cb1ddc94200f557
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -157,6 +157,13 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
           npm test
+      - name: Assert focused camera and construction-stage browser evidence
+        run: |
+          set -euo pipefail
+          test -s tests/e2e/test-results/madrid-focused-district.png
+          test -s tests/e2e/test-results/synthetic-water-construction.png
+          test -s tests/e2e/test-results/synthetic-water-completed.png
+          echo "Independent QA: new real-3D camera and synthetic building-stage screenshots present"
       - name: Upload real browser screenshot and trace evidence
         if: always()
         uses: actions/upload-artifact@v4
