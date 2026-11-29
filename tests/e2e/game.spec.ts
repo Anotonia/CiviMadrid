@@ -209,3 +209,46 @@ test('daylight palette uses light surfaces and preserves real/synthetic legibili
   await page.screenshot({path:'test-results/synthetic-daylight-build.png',fullPage:true});
   expect(errors).toEqual([]);
 });
+
+
+test('Madrid 3D camera presets focus a selected sourced district and reset to overview',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto('/');
+  await expect(page.getByTestId('real-madrid-3d')).toBeVisible();
+  await page.locator('.real-districts button').filter({hasText:'Barajas'}).click();
+  await expect(page.locator('.real-selection h3')).toHaveText('Barajas');
+  await page.getByRole('button',{name:'Focus selected district in 3D'}).click();
+  await expect(page.getByTestId('real-madrid-3d')).toHaveAttribute('data-camera-mode','focus');
+  await expect(page.getByTestId('real-camera-status')).toContainText('FOCUSED · Barajas');
+  await expect(page.locator('.real-model-wrap canvas')).toBeVisible();
+  await page.screenshot({path:'test-results/madrid-focused-district.png',fullPage:true});
+  await page.getByRole('button',{name:'Show birds-eye Madrid in 3D'}).click();
+  await expect(page.getByTestId('real-madrid-3d')).toHaveAttribute('data-camera-mode','top');
+  await expect(page.getByTestId('real-camera-status')).toContainText("BIRD'S-EYE VIEW");
+  await page.getByRole('button',{name:'Show entire Madrid in 3D'}).click();
+  await expect(page.getByTestId('real-madrid-3d')).toHaveAttribute('data-camera-mode','overview');
+  await expect(page.getByText('CONSTRUCTION LOCKED IN REAL EXPLORE')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('synthetic building under construction updates through authoritative quarter state',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Play synthetic'}).click();
+  await page.getByRole('button',{name:'Select buildable site'}).click();
+  await page.getByRole('button',{name:'Build Water recovery'}).click();
+  await expect(page.locator('.selection')).toContainText('Build turns left');
+  await expect(page.locator('.selection .property').last()).toContainText('2');
+  await expect(page.locator('.event-panel')).toContainText('water_reuse queued');
+  await page.screenshot({path:'test-results/synthetic-water-construction.png',fullPage:true});
+  await page.getByRole('button',{name:/ADVANCE QUARTER/}).click();
+  await expect(page.locator('.selection .property').last()).toContainText('1');
+  await page.getByRole('button',{name:/ADVANCE QUARTER/}).click();
+  await expect(page.locator('.selection .property').last()).toContainText('0');
+  await expect(page.locator('.game-hud-title')).toContainText('QUARTER 2 OF 12');
+  await expect(page.locator('.game-stat').nth(1)).toContainText('105');
+  await page.screenshot({path:'test-results/synthetic-water-completed.png',fullPage:true});
+  expect(errors).toEqual([]);
+});
