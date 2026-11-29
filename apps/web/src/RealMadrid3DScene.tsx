@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState, type ElementRef } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 
@@ -71,6 +71,43 @@ function DistrictExtrusion({
     />
   </mesh>;
 }
+type CameraRequest={mode:'overview'|'focus'|'top';districtCode?:string;revision:number};
+
+/** Camera presets are presentation-only. District geometry and source semantics do not change. */
+function DistrictCamera({districts,request}:{districts:DistrictModel[];request:CameraRequest}){
+  const {camera}=useThree();
+  const controls=useRef<ElementRef<typeof OrbitControls>>(null);
+  useEffect(()=>{
+    const orbit=controls.current;
+    if(!orbit)return;
+    let target:[number,number,number]=[0,0,0];
+    let position:[number,number,number]=[25,30,32];
+    if(request.mode==='top'){
+      position=[0.01,43,9];
+    }else if(request.mode==='focus'){
+      const district=districts.find(d=>d.code===request.districtCode);
+      const points=district?.screenRings.flat()??[];
+      if(points.length){
+        const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+        const minX=Math.min(...xs),maxX=Math.max(...xs);
+        const minY=Math.min(...ys),maxY=Math.max(...ys);
+        const x=((minX+maxX)/2-500)/MAP_PX_PER_WORLD_UNIT;
+        const z=((minY+maxY)/2-370)/MAP_PX_PER_WORLD_UNIT;
+        const extent=Math.max(maxX-minX,maxY-minY)/MAP_PX_PER_WORLD_UNIT;
+        const distance=Math.max(9,Math.min(17,extent*1.6));
+        target=[x,0,z];
+        position=[x+distance*0.85,distance*1.25,z+distance*0.85];
+      }
+    }
+    camera.position.set(...position);
+    orbit.target.set(...target);
+    orbit.update();
+  },[camera,districts,request]);
+  return <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.09}
+    target={[0,0,0]} minDistance={12} maxDistance={88}
+    minPolarAngle={Math.PI/16} maxPolarAngle={Math.PI/2.1}/>;
+}
+
 export default function RealMadrid3DScene({
   districts,selected,onSelect
 }:{
@@ -78,7 +115,11 @@ export default function RealMadrid3DScene({
   selected:string;
   onSelect:(code:string)=>void;
 }){
-  return <div className="real-model-wrap" data-testid="real-madrid-3d">
+  const [cameraRequest,setCameraRequest]=useState<CameraRequest>({mode:'overview',revision:0});
+  const moveCamera=(mode:CameraRequest['mode'])=>
+    setCameraRequest(previous=>({mode,districtCode:mode==='focus'?selected:undefined,revision:previous.revision+1}));
+  const focusedName=districts.find(d=>d.code===cameraRequest.districtCode)?.name;
+  return <div className="real-model-wrap" data-testid="real-madrid-3d" data-camera-mode={cameraRequest.mode}>
     <Canvas
       aria-label="Interactive 3D administrative district model of Madrid"
       shadows
@@ -103,14 +144,21 @@ export default function RealMadrid3DScene({
       {districts.map(d=><DistrictExtrusion
         key={d.code} district={d} selected={selected===d.code} onSelect={onSelect}
       />)}
-      <OrbitControls makeDefault enableDamping dampingFactor={0.09}
-        target={[0,0,0]} minDistance={15} maxDistance={88}
-        minPolarAngle={Math.PI/8} maxPolarAngle={Math.PI/2.1}/>
+      <DistrictCamera districts={districts} request={cameraRequest}/>
     </Canvas>
     <div className="real-model-truth" role="note">
       <b>3D DISTRICT RELIEF</b>
       <span>REAL PLAN GEOMETRY · SCHEMATIC EXTRUSION</span>
       <small>NO BUILDING MODELS OR OBSERVED HEIGHTS CONNECTED YET</small>
+    </div>
+    <div className="real-camera-actions" role="group" aria-label="3D camera presets">
+      <button type="button" onClick={()=>moveCamera('focus')} aria-label="Focus selected district in 3D">FOCUS DISTRICT</button>
+      <button type="button" onClick={()=>moveCamera('overview')} aria-label="Show entire Madrid in 3D">CITY OVERVIEW</button>
+      <button type="button" onClick={()=>moveCamera('top')} aria-label="Show birds-eye Madrid in 3D">BIRD'S-EYE</button>
+      <span data-testid="real-camera-status" role="status" aria-live="polite">
+        {cameraRequest.mode==='focus'?'FOCUSED · '+(focusedName??'DISTRICT'):
+         cameraRequest.mode==='top'?"BIRD'S-EYE VIEW":'CITY OVERVIEW'}
+      </span>
     </div>
     <div className="real-model-help">DRAG · ORBIT / SCROLL · ZOOM / CLICK · SELECT DISTRICT</div>
   </div>;
