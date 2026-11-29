@@ -20,7 +20,12 @@ export type DecisionOption = {
   label:string;
   preview:DecisionResult;
 };
-type Props={options:DecisionOption[];sectorLabel:string};
+type Props={
+  options:DecisionOption[];
+  sectorLabel:string;
+  selectedKind?:DecisionOption['kind'];
+  onSelectedKind?:(kind:DecisionOption['kind'])=>void;
+};
 const readable=(n:number,signed=false)=>new Intl.NumberFormat('en-GB',{
   maximumFractionDigits:0,signDisplay:signed?'always':'auto'
 }).format(n);
@@ -36,8 +41,10 @@ const measures=[
  * Read-only comparisons. This component never dispatches, spends, alters a
  * command log or calculates resource effects; all numbers arrive from SimCore.
  */
-export function DecisionPreview({options,sectorLabel}:Props){
-  const [picked,setPicked]=useState<DecisionOption['kind']>('solar');
+export function DecisionPreview({options,sectorLabel,selectedKind,onSelectedKind}:Props){
+  const [localPicked,setLocalPicked]=useState<DecisionOption['kind']>('solar');
+  const picked=selectedKind??localPicked;
+  const setPicked=(kind:DecisionOption['kind'])=>{setLocalPicked(kind);onSelectedKind?.(kind);};
   const selected=options.find(o=>o.kind===picked)??options[0];
   const result=selected?.preview;
   return <section className="decision-preview" aria-label="Construction decision preview" data-testid="decision-preview">

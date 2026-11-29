@@ -34,6 +34,7 @@ export default function Game(){
  const geography=useMemo(()=>syntheticGeography(cells),[cells]);
  const [state,setState]=useState<WorldState>(()=>stateFor(cells.map(c=>c.id)));
  const [selection,setSelection]=useState<string|null>(null);
+ const [previewKind,setPreviewKind]=useState<ConstructionKind>('solar');
  const [commands,setCommands]=useState<Command[]>([]);
  const [replayJson,setReplayJson]=useState('');
  const [replayVisible,setReplayVisible]=useState(false);
@@ -115,7 +116,10 @@ export default function Game(){
   </header>
   {view==='real'?<RealMadridExplorer selectedCode={realDistrict} onSelectDistrict={setRealDistrict}/>:<main className="game">
    <section className="world" aria-label="Interactive synthetic world">
-    <WorldScene selectedId={selection} onSelect={id=>setSelection(id||null)} onHover={()=>{}} world={state}/>
+    <WorldScene selectedId={selection} onSelect={id=>setSelection(id||null)} onHover={()=>{}} world={state}
+      decisionOptions={comparisons} previewKind={previewKind} onPreviewKind={setPreviewKind}
+      onBuildInWorld={kind=>{const choice=CHOICES.find(c=>c.kind===kind);if(choice)build(choice);}}
+      campaignOver={over}/>
     <div className="world-label top-left"><span className="eyebrow">MADRID-INSPIRED · SYNTHETIC WORLD</span><strong>Every action leaves a trace.</strong><p>Build and advance time. Resource consequences come from the deterministic engine.</p></div>
     <div className="map-warning" role="status">SYNTHETIC TERRAIN & GAME ECONOMY · NOT AN OFFICIAL MADRID FORECAST</div>
     <div className="compass" aria-hidden="true">N<br/><span>↑</span></div>
@@ -150,7 +154,8 @@ export default function Game(){
     </div>
     <SiteNavigator cells={cells} selectedId={selection} onSelect={setSelection}
       isAvailable={cell=>geography.get(cell.id)?.buildable===true && state.cells[cell.id]?.improvement==='none'}/>
-    {current&&<DecisionPreview options={comparisons} sectorLabel={`${current.q+1}–${current.r+1}`}/>}
+    {current&&<DecisionPreview options={comparisons} sectorLabel={`${current.q+1}–${current.r+1}`}
+      selectedKind={previewKind} onSelectedKind={setPreviewKind}/>} 
     <div className="chapter"><span className="chapter-index">CHAPTER 02</span><strong>Development actions</strong></div>
     <div className="build-actions">
      {CHOICES.map(choice=><button key={choice.kind}

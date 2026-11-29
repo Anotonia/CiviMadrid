@@ -3,6 +3,8 @@ import { Canvas, ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { SyntheticStructures, type SyntheticStructure } from './SyntheticStructures';
+import { WorldBuildHud, type WorldBuildKind } from './WorldBuildHud';
+import type { DecisionOption } from './DecisionPreview';
 import type { WorldState } from '../../../packages/world-schema/src/index';
 
 export type Terrain = 'urban' | 'forest' | 'water' | 'park' | 'other';
@@ -124,12 +126,19 @@ function BuiltAssets({cells, world}: {cells:PrototypeCell[];world?:WorldState}) 
 }
 
 export function WorldScene({
-  selectedId, onSelect, onHover, world
+  selectedId, onSelect, onHover, world,
+  decisionOptions=[],previewKind='solar',onPreviewKind=()=>{},
+  onBuildInWorld=()=>{},campaignOver=false
 }: {
   selectedId: string | null;
   onSelect:(id:string)=>void;
   onHover:(id:string|null)=>void;
   world?: WorldState;
+  decisionOptions?: DecisionOption[];
+  previewKind?: WorldBuildKind;
+  onPreviewKind?:(kind:WorldBuildKind)=>void;
+  onBuildInWorld?:(kind:WorldBuildKind)=>void;
+  campaignOver?:boolean;
 }) {
   const cells = useMemo(syntheticCells, []);
   const selected = cells.find(c=>c.id === selectedId);
@@ -150,6 +159,14 @@ export function WorldScene({
         {TERRAINS.map(terrain => <HexLayer key={terrain} terrain={terrain} cells={cells} onSelect={onSelect} onHover={onHover}/>)}
         <BuiltAssets cells={cells} world={world}/>
         <Selection cell={selected}/>
+        {selected&&decisionOptions.length>0&&<WorldBuildHud
+          position={[selected.x,selected.y+0.38,selected.z]}
+          sectorLabel={`${selected.q+1}–${selected.r+1}`}
+          terrain={selected.terrain} options={decisionOptions}
+          selectedKind={previewKind} onSelectKind={onPreviewKind}
+          onBuild={onBuildInWorld} occupation={world?.cells[selected.id]}
+          campaignOver={campaignOver}
+        />}
       </group>
       <OrbitControls
         makeDefault
