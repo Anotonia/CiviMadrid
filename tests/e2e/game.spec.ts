@@ -301,3 +301,57 @@ test('preview discloses an unfinished water facility at the final quarter',async
   await expect(page.locator('.game-stat').first()).toContainText('1,000');
   await page.screenshot({path:'test-results/decision-preview-final-quarter.png',fullPage:true});
 });
+
+
+test('selected 3D sector shows engine-derived building ghost and synchronized in-world choices',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Play synthetic'}).click();
+  await page.getByRole('button',{name:'Select buildable site'}).click();
+  const hud=page.getByTestId('world-build-card');
+  await expect(hud).toBeVisible();
+  await expect(hud).toHaveAttribute('data-site-state','available');
+  await expect(hud).toHaveAttribute('data-plan-kind','solar');
+  await expect(hud).toContainText('SYNTHETIC SCENARIO');
+  await expect(hud).toContainText('+95 MWh/d');
+  await expect(page.locator('.game-stat').first()).toContainText('1,000');
+  await expect(page.locator('.event-panel')).toContainText('0 LOGGED');
+  await hud.getByRole('button',{name:'3D preview New housing'}).click();
+  await expect(hud).toHaveAttribute('data-plan-kind','housing');
+  await expect(hud.locator('.world-build-risk')).toContainText('Water deficit');
+  await expect(page.getByTestId('decision-preview').getByRole('button',{name:'Preview New housing'})).toHaveAttribute('aria-pressed','true');
+  await page.getByTestId('decision-preview').getByRole('button',{name:'Preview Water recovery'}).click();
+  await expect(hud).toHaveAttribute('data-plan-kind','water_reuse');
+  await expect(hud).toContainText('+65 m³/d');
+  await expect(hud).toContainText('-14 MWh/d');
+  await expect(page.locator('.game-stat').first()).toContainText('1,000');
+  await expect(page.locator('.event-panel')).toContainText('0 LOGGED');
+  await page.screenshot({path:'test-results/in-world-construction-preview.png',fullPage:true});
+  expect(errors).toEqual([]);
+});
+
+test('construction confirmed directly on 3D world consumes budget and visibly progresses',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Play synthetic'}).click();
+  await page.getByRole('button',{name:'Select buildable site'}).click();
+  const hud=page.getByTestId('world-build-card');
+  await hud.getByRole('button',{name:'3D preview Water recovery'}).click();
+  await hud.getByRole('button',{name:'Confirm 3D build Water recovery'}).click();
+  await expect(page.locator('.game-stat').first()).toContainText('900');
+  await expect(page.locator('.event-panel')).toContainText('water_reuse queued');
+  await expect(hud).toHaveAttribute('data-site-state','building');
+  await expect(hud).toContainText('2 quarter(s) to completion');
+  await page.screenshot({path:'test-results/in-world-construction-active.png',fullPage:true});
+  await page.getByRole('button',{name:/ADVANCE QUARTER/}).click();
+  await expect(hud).toContainText('1 quarter(s) to completion');
+  await page.getByRole('button',{name:/ADVANCE QUARTER/}).click();
+  await expect(hud).toHaveAttribute('data-site-state','complete');
+  await expect(hud).toContainText('Finished construction');
+  await expect(page.locator('.game-stat').nth(1)).toContainText('105');
+  await expect(page.locator('.game-hud-title')).toContainText('QUARTER 2 OF 12');
+  await page.screenshot({path:'test-results/in-world-construction-finished.png',fullPage:true});
+  expect(errors).toEqual([]);
+});
