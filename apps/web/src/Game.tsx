@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { WorldScene, syntheticCells } from './world';
 import { SiteNavigator } from './SiteNavigator';
+import { DecisionPreview } from './DecisionPreview';
 import RealMadridExplorer from './RealMadridExplorer';
 import { syntheticGeography } from './geoAdapter';
 import type { Command, ConstructionKind, WorldState } from '../../../packages/world-schema/src/index';
 import { evaluateCampaign, recordReplay, canonicalStateHash } from '../../../packages/sim-core/src/index';
 import { reduceWorldWithGeography, replayWithGeography } from '../../../packages/sim-core/src/geography';
 import { SYNTHETIC_PARAMS } from '../../../packages/sim-core/src/fixtures';
+import { previewBuildDecision } from '../../../packages/sim-core/src/decision-preview';
 
 type Choice = {kind:ConstructionKind;label:string;command: 'BUILD_WATER_REUSE'|'BUILD_SOLAR'|'BUILD_HOUSING';hint:string};
 const CHOICES:Choice[]=[
@@ -37,6 +39,12 @@ export default function Game(){
  const [replayVisible,setReplayVisible]=useState(false);
  const [message,setMessage]=useState('Choose a development site and build. Each change is an actual engine command.');
  const current=cells.find(c=>c.id===selection);
+ const comparisons=useMemo(()=>current?CHOICES.map(choice=>({
+   kind:choice.kind,label:choice.label,
+   preview:previewBuildDecision(state,
+     {kind:choice.command,cellId:current.id} as Extract<Command,{kind:'BUILD_WATER_REUSE'|'BUILD_SOLAR'|'BUILD_HOUSING'}>,
+     SYNTHETIC_PARAMS,geography)
+ })):[],[current?.id,state,geography]);
  const occupation=selection?state.cells[selection]:undefined;
  const water=state.waterSupplyM3PerDay-state.waterDemandM3PerDay;
  const power=state.powerSupplyMWhPerDay-state.powerDemandMWhPerDay;
@@ -142,6 +150,7 @@ export default function Game(){
     </div>
     <SiteNavigator cells={cells} selectedId={selection} onSelect={setSelection}
       isAvailable={cell=>geography.get(cell.id)?.buildable===true && state.cells[cell.id]?.improvement==='none'}/>
+    {current&&<DecisionPreview options={comparisons} sectorLabel={`${current.q+1}–${current.r+1}`}/>}
     <div className="chapter"><span className="chapter-index">CHAPTER 02</span><strong>Development actions</strong></div>
     <div className="build-actions">
      {CHOICES.map(choice=><button key={choice.kind}
