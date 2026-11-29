@@ -39,6 +39,7 @@ const measures=[
 export function DecisionPreview({options,sectorLabel}:Props){
   const [picked,setPicked]=useState<DecisionOption['kind']>('solar');
   const selected=options.find(o=>o.kind===picked)??options[0];
+  const result=selected?.preview;
   return <section className="decision-preview" aria-label="Construction decision preview" data-testid="decision-preview">
     <div className="decision-preview-heading">
       <span className="eyebrow">STRATEGY LAB · SYNTHETIC SCENARIO</span>
@@ -59,32 +60,32 @@ export function DecisionPreview({options,sectorLabel}:Props){
         </button>;
       })}
     </div>
-    {selected&&<div className="decision-details" aria-live="polite">
-      {selected.preview.accepted?<>
+    {selected&&result&&<div className="decision-details" aria-live="polite">
+      {result.accepted?<>
         <div className="decision-detail-title">
-          <strong>{selected.label} · projected Q{selected.preview.comparedAtTurn}</strong>
-          <span>{selected.preview.completionReached?'ENGINE PROJECTION':'PARTIAL PROJECTION'}</span>
+          <strong>{selected.label} · projected Q{result.comparedAtTurn}</strong>
+          <span>{result.completionReached?'ENGINE PROJECTION':'PARTIAL PROJECTION'}</span>
         </div>
-        <p className="decision-basis">{selected.preview.comparisonNote}. Unchanged scenario and seed; no other new build.</p>
+        <p className="decision-basis">{result.comparisonNote}. Unchanged scenario and seed; no other new build.</p>
         <table className="decision-metrics">
           <caption>Projected comparison at the same quarter, synthetic values</caption>
           <thead><tr><th>Resource</th><th>No build</th><th>With build</th><th>Difference</th></tr></thead>
           <tbody>{measures.map(row=><tr key={row.field}>
             <th scope="row">{row.label}<small>{row.unit}</small></th>
-            <td>{readable(selected.preview.baseline[row.field])}</td>
-            <td>{readable(selected.preview.proposal[row.field])}</td>
-            <td className={selected.preview.impact[row.field]<0?'decrease':'increase'}>
-              {readable(selected.preview.impact[row.field],true)}
+            <td>{readable(result.baseline[row.field])}</td>
+            <td>{readable(result.proposal[row.field])}</td>
+            <td className={result.impact[row.field]<0?'decrease':'increase'}>
+              {readable(result.impact[row.field],true)}
             </td>
           </tr>)}</tbody>
         </table>
-        {selected.preview.riskFlags.length>0?<div className="decision-risks" role="note">
+        {result.riskFlags.length>0?<div className="decision-risks" role="note">
           <strong>Projected constraints</strong>
-          <ul>{selected.preview.riskFlags.map(flag=><li key={flag}>{flag}</li>)}</ul>
+          <ul>{result.riskFlags.map(flag=><li key={flag}>{flag}</li>)}</ul>
         </div>:<p className="decision-no-risks">No additional resource warning flagged at this comparison horizon.</p>}
       </>:<div className="decision-unavailable" role="status">
         <strong>Cannot build {selected.label}</strong>
-        <p>{selected.preview.reasonCode}: {selected.preview.message}</p>
+        <p>{result.reasonCode}: {result.message}</p>
       </div>}
       <p className="decision-disclaimer">PREVIEW ONLY · NO TREASURY SPENT · NOT AN OFFICIAL MADRID FORECAST. Use a Build action below to commit.</p>
     </div>}
