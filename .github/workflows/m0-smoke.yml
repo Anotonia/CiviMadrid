@@ -141,7 +141,7 @@ jobs:
       - name: Checkout pinned integrated playable candidate
         uses: actions/checkout@v4
         with:
-          ref: a9f5ff7ca1407a1083b413c9d60942ec15417639
+          ref: b23e62191eddf9a401da4a0c6583b3bc3112702f
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
