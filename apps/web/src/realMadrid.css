@@ -208,4 +208,5 @@
 @media(max-width:620px){
  .real-camera-actions{bottom:92px;gap:4px}
  .real-camera-actions [role=status]{display:none}
+ .real-model-truth{bottom:134px}
 }
