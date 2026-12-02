@@ -1,20 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './realMadrid.css';
 import RealMadrid3DScene from './RealMadrid3DScene';
+import { districtProjection, MAP_WIDTH as WIDTH, MAP_HEIGHT as HEIGHT, type Position } from './districtProjection';
 
 /**
  * Read-only sourced Explore layer. Polyline coordinates are a DISPLAY-ONLY
  * simplified derivative of the independently audited Madrid 21 districts.
  * This is neither a surveyed building parcel nor a zoned construction grid.
  */
-type Position=[number,number];
 type SourceEntry=[string,string,string[][]];
 type District={code:string;name:string;rings:Position[][];screenRings:Position[][];path:string;cx:number;cy:number};
 const SOURCE='/data/madrid-districts-preview.polyline.json';
 const SOURCE_PAGE='https://datos.madrid.es/dataset/900012-0-limites-administrativos-mapas/resource/900012-3-limites-administrativos-mapas';
 const RAW_SHA='b2082936d7c8c051824d2c1a2aefeb1fdfda94f71b308f6b75c385f01707c616';
 const DERIVED_SHA='6c0a4f2985c142e6add60bea5b72102e07a7b94f0c9acb2d147688fe425ca646';
-const WIDTH=1000,HEIGHT=740,PAD=58;
 
 function decodePolyline(encoded:string):Position[]{
   let i=0,lat=0,lon=0;
@@ -68,31 +67,34 @@ function validateSource(raw:unknown):{code:string;name:string;rings:Position[][]
     throw new Error('Expected Madrid district identities missing');
   return entries;
 }
-function project(entries:ReturnType<typeof validateSource>):District[]{
-  const cos=Math.cos(40.43*Math.PI/180);
-  const all=entries.flatMap(x=>x.rings.flat());
-  const xs=all.map(([lon])=>lon*cos),ys=all.map(([,lat])=>lat);
-  const west=Math.min(...xs),east=Math.max(...xs),south=Math.min(...ys),north=Math.max(...ys);
-  const scale=Math.min((WIDTH-PAD*2)/(east-west),(HEIGHT-PAD*2)/(north-south));
-  const xy=([lon,lat]:Position):Position=>
-    [WIDTH/2+(lon*cos-(west+east)/2)*scale,HEIGHT/2-(lat-(south+north)/2)*scale];
-  return entries.map(x=>{
-    const polylines=x.rings.map(r=>r.map(xy));
+function project(entries:ReturnType<typeof validateSource>){
+  const projection=districtProjection(entries.flatMap(x=>x.rings.flat()));
+  const districts:District[]=entries.map(x=>{
+    const polylines=x.rings.map(r=>r.map(projection.toMap));
     const path=polylines.map(points=>points.map(([px,py],i)=>
       (i===0?'M':'L')+px.toFixed(2)+' '+py.toFixed(2)).join(' ')+' Z').join(' ');
     const pts=polylines[0];
     const cx=pts.reduce((n,p)=>n+p[0],0)/pts.length,cy=pts.reduce((n,p)=>n+p[1],0)/pts.length;
     return {...x,path,cx,cy,screenRings:polylines};
   });
+  return {districts,projection};
 }
 type Props={selectedCode?:string;onSelectDistrict?:(code:string)=>void};
 export default function RealMadridExplorer({selectedCode,onSelectDistrict}:Props){
-  const [districts,setDistricts]=useState<District[]>([]);
+  const [map,setMap]=useState<ReturnType<typeof project>>();
+  const districts=map?.districts??[];
   const [renderMode,setRenderMode]=useState<'3d'|'2d'>('3d');
   const [error,setError]=useState<string|null>(null);
   const [localSelected,setLocalSelected]=useState('01');
   const selected=selectedCode??localSelected;
-  const setSelected=(code:string)=>{setLocalSelected(code);onSelectDistrict?.(code)};
+  const [pick,setPick]=useState<{code:string;point:Position}|null>(null);
+  const setSelected=(code:string,point?:Position)=>{
+    setPick(point?{code,point}:null);
+    setLocalSelected(code);
+    onSelectDistrict?.(code);
+  };
+  const pickedPoint=pick?.code===selected?pick.point:undefined;
+  const lonLat=pickedPoint && map?.projection.toLonLat(pickedPoint);
   const [filter,setFilter]=useState('');
   const [zoom,setZoom]=useState(1);
   const [offset,setOffset]=useState<Position>([0,0]);
@@ -102,11 +104,12 @@ export default function RealMadridExplorer({selectedCode,onSelectDistrict}:Props
     const controller=new AbortController();
     fetch(SOURCE,{signal:controller.signal})
       .then(response=>{if(!response.ok)throw new Error('Bundled official-derived geography is unavailable (HTTP '+response.status+')');return response.json();})
-      .then(raw=>setDistricts(project(validateSource(raw))))
+      .then(raw=>setMap(project(validateSource(raw))))
       .catch(err=>{if(!controller.signal.aborted)setError(String(err instanceof Error?err.message:err));});
     return ()=>controller.abort();
   },[]);
   const current=districts.find(d=>d.code===selected);
+  const marker=pickedPoint??(current && [current.cx,current.cy]);
   const matches=useMemo(()=>districts.filter(d=>d.name.toLocaleLowerCase().includes(filter.toLocaleLowerCase())),[districts,filter]);
   const panZoom=()=>{
     const viewWidth=WIDTH/zoom, viewHeight=HEIGHT/zoom;
@@ -128,10 +131,11 @@ export default function RealMadridExplorer({selectedCode,onSelectDistrict}:Props
         <p>{error}</p><p>No synthetic boundary is substituted for the official source.</p>
       </div>:districts.length===0?
         <div className="real-map-loading" role="status">Loading 21 source-derived Madrid districts…</div>:renderMode==='3d'?
-        <RealMadrid3DScene districts={districts} selected={selected} onSelect={setSelected}/>:
+        <RealMadrid3DScene districts={districts} selected={selected} onSelect={setSelected}
+          pickedPoint={pickedPoint} onClearPoint={()=>setPick(null)}/>:
         <svg data-testid="real-madrid-map" className="real-svg" viewBox={panZoom()}
           onWheel={e=>{e.preventDefault();setZoom(z=>Math.max(1,Math.min(4,z*(e.deltaY<0?1.12:.9))))}}
-          onPointerDown={e=>{start.current={x:e.clientX,y:e.clientY,ox:offset[0],oy:offset[1]};moved.current=false;e.currentTarget.setPointerCapture(e.pointerId)}}
+          onPointerDown={e=>{start.current={x:e.clientX,y:e.clientY,ox:offset[0],oy:offset[1]};moved.current=false;(e.target as Element).setPointerCapture(e.pointerId)}}
           onPointerMove={e=>{if(!start.current)return;const a=start.current;const deltaX=e.clientX-a.x,deltaY=e.clientY-a.y;
             if(Math.abs(deltaX)+Math.abs(deltaY)>4)moved.current=true;
             if(moved.current){const box=e.currentTarget.getBoundingClientRect();setOffset([a.ox+deltaX/box.width*WIDTH/zoom,a.oy+deltaY/box.height*HEIGHT/zoom]);}}}
@@ -144,9 +148,9 @@ export default function RealMadridExplorer({selectedCode,onSelectDistrict}:Props
             role="button" tabIndex={0} aria-label={'Select '+d.name+' official district'}
             onClick={()=>{if(!moved.current)setSelected(d.code)}}
             onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(d.code)}}}/>)}
-          {current&&<g className="real-selected-marker" aria-hidden="true">
-            <circle cx={current.cx} cy={current.cy} r={5/Math.sqrt(zoom)} fill="#f1d59f"/>
-            <text x={current.cx+9/zoom} y={current.cy-8/zoom} fontSize={15/zoom}>{current.name}</text>
+          {current&&marker&&<g className="real-selected-marker" aria-hidden="true">
+            <circle cx={marker[0]} cy={marker[1]} r={5/Math.sqrt(zoom)} fill="#f1d59f"/>
+            <text x={marker[0]+9/zoom} y={marker[1]-8/zoom} fontSize={15/zoom}>{current.name}</text>
           </g>}
         </svg>}
       {renderMode==='2d'&&<div className="real-zoom">
@@ -154,7 +158,12 @@ export default function RealMadridExplorer({selectedCode,onSelectDistrict}:Props
         <button onClick={()=>setZoom(z=>Math.max(1,z/1.25))} aria-label="Zoom out">−</button>
         <button onClick={()=>{setZoom(1);setOffset([0,0])}} aria-label="Reset camera">⌖</button>
       </div>}
-      <div className="real-legend"><span>21 sourced districts · {renderMode.toUpperCase()} view</span><strong>OBSERVED PLAN · ART-DIRECTED RELIEF HEIGHT</strong></div>
+      <div className="real-legend">
+        {lonLat?<output aria-label="Picked map coordinates">
+          {current?.name} · {lonLat[1].toFixed(3)}° N, {Math.abs(lonLat[0]).toFixed(3)}° W · DERIVED / WGS84
+        </output>:<span>21 sourced districts · {renderMode.toUpperCase()} view</span>}
+        <strong>OBSERVED PLAN · ART-DIRECTED RELIEF HEIGHT</strong>
+      </div>
     </section>
     <aside className="real-inspector">
       <span className="eyebrow">MADRID / EXPLORE MODE</span>

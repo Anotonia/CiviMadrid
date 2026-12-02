@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ElementRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
+import { groundToMap, mapToGround, type Position } from './districtProjection';
 
 /**
  * District topology is sourced from Madrid's audited administrative geometry.
@@ -16,22 +17,22 @@ export type DistrictModel = {
 };
 
 const ART_HEIGHT=0.16;
-const MAP_PX_PER_WORLD_UNIT=34;
+const SELECTED_BASE=0.10;
+const BEVEL_THICKNESS=0.025;
 function DistrictExtrusion({
   district, selected, onSelect
 }:{
   district:DistrictModel;
   selected:boolean;
-  onSelect:(code:string)=>void;
+  onSelect:(code:string,point:Position)=>void;
 }){
   const [hovered,setHovered]=useState(false);
   const geometry=useMemo(()=>{
     const shapes=district.screenRings.map(ring=>{
       const shape=new THREE.Shape();
       for(let i=0;i<ring.length;i++){
-        const [px,py]=ring[i];
-        const x=(px-500)/MAP_PX_PER_WORLD_UNIT;
-        const y=-(py-370)/MAP_PX_PER_WORLD_UNIT;
+        const [x,z]=mapToGround(ring[i]);
+        const y=-z;
         if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);
       }
       shape.closePath();
@@ -40,7 +41,7 @@ function DistrictExtrusion({
     return new THREE.ExtrudeGeometry(shapes,{
       depth:ART_HEIGHT,
       bevelEnabled:true,
-      bevelThickness:0.025,
+      bevelThickness:BEVEL_THICKNESS,
       bevelSize:0.035,
       bevelSegments:1,
       steps:1,
@@ -54,10 +55,13 @@ function DistrictExtrusion({
     name={'Madrid district '+district.code+' '+district.name}
     geometry={geometry}
     rotation={[-Math.PI/2,0,0]}
-    position={[0,selected?0.10:0.015,0]}
+    position={[0,selected?SELECTED_BASE:0.015,0]}
     castShadow
     receiveShadow
-    onClick={e=>{e.stopPropagation();onSelect(district.code);}}
+    onClick={e=>{
+      e.stopPropagation();
+      if(e.delta<=2)onSelect(district.code,groundToMap(e.point.x,e.point.z));
+    }}
     onPointerOver={e=>{e.stopPropagation();setHovered(true);document.body.style.cursor='pointer';}}
     onPointerOut={()=>{setHovered(false);document.body.style.cursor='';}}
   >
@@ -91,9 +95,10 @@ function DistrictCamera({districts,request}:{districts:DistrictModel[];request:C
         const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
         const minX=Math.min(...xs),maxX=Math.max(...xs);
         const minY=Math.min(...ys),maxY=Math.max(...ys);
-        const x=((minX+maxX)/2-500)/MAP_PX_PER_WORLD_UNIT;
-        const z=((minY+maxY)/2-370)/MAP_PX_PER_WORLD_UNIT;
-        const extent=Math.max(maxX-minX,maxY-minY)/MAP_PX_PER_WORLD_UNIT;
+        const [left,top]=mapToGround([minX,minY]);
+        const [right,bottom]=mapToGround([maxX,maxY]);
+        const x=(left+right)/2,z=(top+bottom)/2;
+        const extent=Math.max(right-left,bottom-top);
         const distance=Math.max(9,Math.min(17,extent*1.6));
         target=[x,0,z];
         position=[x+distance*0.85,distance*1.25,z+distance*0.85];
@@ -109,16 +114,19 @@ function DistrictCamera({districts,request}:{districts:DistrictModel[];request:C
 }
 
 export default function RealMadrid3DScene({
-  districts,selected,onSelect
+  districts,selected,onSelect,pickedPoint,onClearPoint
 }:{
   districts:DistrictModel[];
   selected:string;
-  onSelect:(code:string)=>void;
+  onSelect:(code:string,point:Position)=>void;
+  pickedPoint?:Position;
+  onClearPoint:()=>void;
 }){
   const [cameraRequest,setCameraRequest]=useState<CameraRequest>({mode:'overview',revision:0});
   const moveCamera=(mode:CameraRequest['mode'])=>
     setCameraRequest(previous=>({mode,districtCode:mode==='focus'?selected:undefined,revision:previous.revision+1}));
   const focusedName=districts.find(d=>d.code===cameraRequest.districtCode)?.name;
+  const marker=pickedPoint && mapToGround(pickedPoint);
   return <div className="real-model-wrap" data-testid="real-madrid-3d" data-camera-mode={cameraRequest.mode}>
     <Canvas
       aria-label="Interactive 3D administrative district model of Madrid"
@@ -126,7 +134,7 @@ export default function RealMadrid3DScene({
       camera={{position:[25,30,32],fov:43,near:0.1,far:180}}
       dpr={[1,1.7]}
       gl={{antialias:true,alpha:false}}
-      onPointerMissed={()=>{}}
+      onPointerMissed={onClearPoint}
     >
       <color attach="background" args={['#bbd3dc']}/>
       <fog attach="fog" args={['#d7e5e8',66,145]}/>
@@ -135,6 +143,9 @@ export default function RealMadrid3DScene({
       <directionalLight
         position={[16,28,12]} intensity={2.25} castShadow
         shadow-mapSize={[1024,1024]}
+        shadow-camera-left={-14} shadow-camera-right={14}
+        shadow-camera-top={14} shadow-camera-bottom={-14}
+        shadow-camera-far={60} shadow-normalBias={0.035}
       />
       <mesh position={[0,-0.17,0]} rotation={[-Math.PI/2,0,0]} receiveShadow>
         <planeGeometry args={[53,44]}/>
@@ -144,6 +155,11 @@ export default function RealMadrid3DScene({
       {districts.map(d=><DistrictExtrusion
         key={d.code} district={d} selected={selected===d.code} onSelect={onSelect}
       />)}
+      {marker&&<mesh position={[marker[0],SELECTED_BASE+ART_HEIGHT+BEVEL_THICKNESS+0.01,marker[1]]}
+        rotation={[-Math.PI/2,0,0]}>
+        <ringGeometry args={[0.10,0.22,32]}/>
+        <meshBasicMaterial color="#213e4a"/>
+      </mesh>}
       <DistrictCamera districts={districts} request={cameraRequest}/>
     </Canvas>
     <div className="real-model-truth" role="note">
