@@ -141,15 +141,14 @@ jobs:
       - name: Checkout pinned integrated playable candidate
         uses: actions/checkout@v4
         with:
-          ref: 9ec3f8b1e326feb701dd5dd1ee848c89958ecd1d
+          ref: 79f0fa2affcd8513cfa54a637cc874749f762742
           persist-credentials: false
-      - name: Checkout independent district picking test from the QA head
+      - name: Checkout independent browser tests from the QA head
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           path: qa-source
-          sparse-checkout: tests/e2e/district-picking.spec.ts
-          sparse-checkout-cone-mode: false
+          sparse-checkout: tests/e2e
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -161,7 +160,8 @@ jobs:
           npm run build
       - name: Run independent browser Playwright gameplay and sourced-map acceptance
         run: |
-          cp qa-source/tests/e2e/district-picking.spec.ts tests/e2e/independent-district-picking.spec.ts
+          mkdir -p tests/e2e/independent
+          cp qa-source/tests/e2e/*.spec.ts tests/e2e/independent/
           cd tests/e2e
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
@@ -179,6 +179,9 @@ jobs:
           test -s tests/e2e/test-results/in-world-construction-finished.png
           test -s tests/e2e/test-results/district-pick-desktop.png
           test -s tests/e2e/test-results/district-pick-touch.png
+          test -s tests/e2e/test-results/water-groundworks.png
+          test -s tests/e2e/test-results/water-tank-installation.png
+          test -s tests/e2e/test-results/water-in-service.png
           echo "Independent QA: new real-3D camera and synthetic building-stage screenshots present"
       - name: Upload real browser screenshot and trace evidence
         if: always()
