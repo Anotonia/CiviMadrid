@@ -28,6 +28,34 @@ function ConstructionHalo(){
   </mesh>;
 }
 
+// These are visual stages of the synthetic water project. SimCore supplies
+// the remaining quarters and applies the service effects at completion.
+export function waterStage(quartersLeft:number){
+  if(quartersLeft>1)return 'Groundworks';
+  return quartersLeft>0?'Tank installation':'In service';
+}
+
+function RecoveryTank({operating}:{operating:boolean}){
+  return <group>
+    <mesh position={[0,0.27,0]} castShadow receiveShadow>
+      <cylinderGeometry args={[0.36,0.39,0.50,20,1,true]}/>
+      <meshStandardMaterial color="#70aaa1" roughness={0.66} metalness={0.22} side={THREE.DoubleSide}/>
+    </mesh>
+    <mesh position={[0,0.52,0]} rotation={[Math.PI/2,0,0]}>
+      <torusGeometry args={[0.36,0.035,8,20]}/>
+      <meshStandardMaterial color="#d1e4d8" roughness={0.4} metalness={0.34}/>
+    </mesh>
+    <mesh position={[0,operating?0.48:0.14,0]} rotation={[-Math.PI/2,0,0]}>
+      <circleGeometry args={[operating?0.36:0.38,20]}/>
+      <meshStandardMaterial color={operating?'#267caa':'#82755f'} roughness={operating?0.28:0.92}/>
+    </mesh>
+    {operating&&<mesh position={[0.41,0.18,0.08]} rotation={[0,0,Math.PI/2]}>
+      <cylinderGeometry args={[0.065,0.065,0.40,8]}/>
+      <meshStandardMaterial color="#779e9e" metalness={0.4} roughness={0.45}/>
+    </mesh>}
+  </group>;
+}
+
 function BuildingShell({kind}:{kind:SyntheticStructure['kind']}){
   if(kind==='housing')return <group>
     <mesh position={[-0.20,0.37,0]} castShadow receiveShadow>
@@ -71,24 +99,7 @@ function BuildingShell({kind}:{kind:SyntheticStructure['kind']}){
       </mesh>
     </group>)}
   </group>;
-  return <group>
-    <mesh position={[0,0.23,0]} castShadow receiveShadow>
-      <cylinderGeometry args={[0.32,0.38,0.46,12]}/>
-      <meshStandardMaterial color="#70aaa1" roughness={0.66} metalness={0.22}/>
-    </mesh>
-    <mesh position={[0,0.48,0]} castShadow>
-      <torusGeometry args={[0.31,0.055,8,16]}/>
-      <meshStandardMaterial color="#d1e4d8" roughness={0.4} metalness={0.34}/>
-    </mesh>
-    <mesh position={[0,0.52,0]}>
-      <cylinderGeometry args={[0.28,0.28,0.025,12]}/>
-      <meshStandardMaterial color="#3e9fbd" metalness={0.22} roughness={0.28}/>
-    </mesh>
-    <mesh position={[0.41,0.18,0.08]} rotation={[0,0,Math.PI/2]}>
-      <cylinderGeometry args={[0.065,0.065,0.40,8]}/>
-      <meshStandardMaterial color="#779e9e" metalness={0.4} roughness={0.45}/>
-    </mesh>
-  </group>;
+  return <RecoveryTank operating/>;
 }
 
 function Structure({item}:{item:SyntheticStructure}){
@@ -105,10 +116,16 @@ function Structure({item}:{item:SyntheticStructure}){
           <meshStandardMaterial color="#ad7a47" roughness={0.9}/>
         </mesh>
       ))}
-      <mesh position={[0,0.67,0]} castShadow>
+      {item.kind==='water_reuse'?<>
+        {waterStage(item.turnsRemaining)==='Tank installation'&&<RecoveryTank operating={false}/>}
+        {[-0.27,0.27].map(z=><mesh key={z} position={[0,0.67,z]} castShadow>
+          <boxGeometry args={[0.82,0.05,0.05]}/>
+          <meshStandardMaterial color="#d5aa60" roughness={0.85}/>
+        </mesh>)}
+      </>:<mesh position={[0,0.67,0]} castShadow>
         <boxGeometry args={[0.82,0.05,0.72]}/>
         <meshStandardMaterial color="#d5aa60" roughness={0.85}/>
-      </mesh>
+      </mesh>}
       <ConstructionHalo/>
     </group>:<BuildingShell kind={item.kind}/>}
   </group>;

@@ -1,6 +1,7 @@
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { DecisionOption } from './DecisionPreview';
+import { waterStage } from './SyntheticStructures';
 import './worldBuildHud.css';
 
 export type WorldBuildKind=DecisionOption['kind'];
@@ -79,6 +80,7 @@ export function WorldBuildHud({
         </div>}
         {occupied?<div className="world-build-occupied" role="status">
           <strong>{occupation?.improvement.replace('_',' ').toUpperCase()}</strong>
+          {occupation?.improvement==='water_reuse'&&<b>{waterStage(occupation.constructionTurnsRemaining)}</b>}
           <span>{underConstruction?`${occupation?.constructionTurnsRemaining} quarter(s) to completion`:'Finished construction · effects modeled by the engine'}</span>
         </div>:option&&result?.accepted?<div className="world-build-outcome" aria-live="polite">
           <div className="world-build-cost"><b>{result.costKeur} k€</b><span>{result.buildTurns}Q BUILD · {result.completionReached?'READY Q'+result.completionTurn:'UNFINISHED BY Q12'}</span></div>
@@ -92,7 +94,7 @@ export function WorldBuildHud({
             aria-label={'3D confirm '+option?.label+' construction'}
             onClick={()=>onBuild(option.kind)}>CONFIRM BUILD IN WORLD</button>
         </div>:<p className="world-build-blocked" role="status">{result&&!result.accepted?result.reasonCode+': '+result.message:'No available build plan'}</p>}
-        <span className="world-build-caption">PREVIEW IS READ-ONLY · ACTUAL BUILD USES SIMCORE</span>
+        {!occupied&&<span className="world-build-caption">PREVIEW IS READ-ONLY · ACTUAL BUILD USES SIMCORE</span>}
       </div>
     </Html>
   </group>;

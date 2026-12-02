@@ -31,6 +31,14 @@
 .world-build-occupied{display:grid;gap:5px;border-left:3px solid #a87d45;background:#fff0d6;padding:8px;color:#7a5733}
 .world-build-occupied strong{font-size:11px}
 .world-build-occupied span{font-size:10px;line-height:1.5}
+.world-build-card[data-site-state="building"],.world-build-card[data-site-state="complete"]{
+ transform:translateY(calc(-50% - 8px));
+}
+@media(min-width:1021px){
+ .game:has(.game-hud){height:calc(100vh - 92px);min-height:640px;grid-template-rows:minmax(0,1fr)}
+ .game:has(.game-hud)>.world{min-height:0}
+ .game:has(.game-hud)>.inspector{min-height:0;overflow-y:auto}
+}
 .world-build-blocked{font-size:10px;color:#8e5235;line-height:1.4;margin:0}
 .world-build-caption{font-size:8px;letter-spacing:.02em;color:#648079;border-top:1px solid #c8d8cf;padding-top:7px}
 @media(max-width:620px){
