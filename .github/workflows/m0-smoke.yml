@@ -141,7 +141,15 @@ jobs:
       - name: Checkout pinned integrated playable candidate
         uses: actions/checkout@v4
         with:
-          ref: b23e62191eddf9a401da4a0c6583b3bc3112702f
+          ref: 9ec3f8b1e326feb701dd5dd1ee848c89958ecd1d
+          persist-credentials: false
+      - name: Checkout independent district picking test from the QA head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: qa-source
+          sparse-checkout: tests/e2e/district-picking.spec.ts
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -153,10 +161,11 @@ jobs:
           npm run build
       - name: Run independent browser Playwright gameplay and sourced-map acceptance
         run: |
+          cp qa-source/tests/e2e/district-picking.spec.ts tests/e2e/independent-district-picking.spec.ts
           cd tests/e2e
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-          npm test
+          npm test -- --workers=1
       - name: Assert focused camera and construction-stage browser evidence
         run: |
           set -euo pipefail
@@ -168,6 +177,8 @@ jobs:
           test -s tests/e2e/test-results/in-world-construction-preview.png
           test -s tests/e2e/test-results/in-world-construction-active.png
           test -s tests/e2e/test-results/in-world-construction-finished.png
+          test -s tests/e2e/test-results/district-pick-desktop.png
+          test -s tests/e2e/test-results/district-pick-touch.png
           echo "Independent QA: new real-3D camera and synthetic building-stage screenshots present"
       - name: Upload real browser screenshot and trace evidence
         if: always()
