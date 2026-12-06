@@ -1,0 +1,51 @@
+/* M2.3 world-anchored synthetic strategy console. */
+.world-build-card{
+ width:278px;max-width:min(278px,72vw);box-sizing:border-box;
+ display:grid;gap:9px;padding:12px 13px;border-radius:12px;
+ background:#f7faf1f2;color:#253f45;border:1px solid #9dbbb0;
+ box-shadow:0 12px 34px #2b4c5673,0 1px 5px #40615c2d;
+ font:11px/1.35 'DM Sans',system-ui,sans-serif;
+ pointer-events:auto;user-select:none;backdrop-filter:blur(8px);
+}
+.world-build-heading{display:grid;gap:3px}
+.world-build-heading span{font-size:9px;color:#8f6633;letter-spacing:.13em;font-weight:700}
+.world-build-heading strong{font:500 19px/1.05 Georgia,serif;color:#29474a}
+.world-build-heading small{font-size:8px;letter-spacing:.12em;color:#56766d}
+.world-build-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.world-build-options button{cursor:pointer;padding:7px 3px;border:1px solid #b9d1c7;
+ background:#fffef8;color:#344d55;font-size:9px;font-weight:700;border-radius:5px}
+.world-build-options button[aria-pressed=true]{background:#e8c58f;color:#3d3a28;border-color:#b58d57}
+.world-build-options button:hover{border-color:#a47740;background:#f6ead4}
+.world-build-options button:focus-visible,.world-build-confirm:focus-visible{outline:2px solid #825b31;outline-offset:3px}
+.world-build-cost{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.world-build-cost b{font-size:15px;color:#835b33}
+.world-build-cost span{font-size:9px;color:#6b7b72;text-align:right}
+.world-build-deltas{display:grid;gap:3px;background:#e8f1e9;padding:8px;border-radius:6px}
+.world-build-deltas span{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#58716d}
+.world-build-deltas b{color:#2c5550;font-weight:700;white-space:nowrap}
+.world-build-risk{margin:0;padding:7px 8px;color:#80502d;background:#ffefd6;border-left:3px solid #bc8648;font-size:9px;line-height:1.45}
+.world-build-confirm{display:block;width:100%;padding:10px 8px;border:0;border-radius:6px;background:#c89555;
+ color:#273a3e;font-weight:800;font-size:10px;letter-spacing:.06em;cursor:pointer}
+.world-build-confirm:hover:not(:disabled){background:#e4b976}
+.world-build-confirm:disabled{opacity:.55;cursor:not-allowed}
+.world-build-occupied{display:grid;gap:5px;border-left:3px solid #a87d45;background:#fff0d6;padding:8px;color:#7a5733}
+.world-build-occupied strong{font-size:11px}
+.world-build-occupied span{font-size:10px;line-height:1.5}
+.world-build-card[data-site-state="building"],.world-build-card[data-site-state="complete"]{
+ transform:translateY(calc(-50% - 8px));
+}
+@media(min-width:1021px){
+ .game:has(.game-hud){height:calc(100vh - 92px);min-height:640px;grid-template-rows:minmax(0,1fr)}
+ .game:has(.game-hud)>.world{min-height:0}
+ .game:has(.game-hud)>.inspector{min-height:0;overflow-y:auto}
+}
+.world-build-blocked{font-size:10px;color:#8e5235;line-height:1.4;margin:0}
+.world-build-caption{font-size:8px;letter-spacing:.02em;color:#648079;border-top:1px solid #c8d8cf;padding-top:7px}
+@media(max-width:620px){
+ .world-build-card{width:218px;max-width:62vw;padding:9px;gap:7px}
+ .world-build-heading strong{font-size:15px}
+ .world-build-options button{font-size:8px;padding:6px 2px}
+ .world-build-cost b{font-size:12px}
+ .world-build-deltas span{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.world-build-card *{scroll-behavior:auto}}
