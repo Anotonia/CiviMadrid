@@ -122,10 +122,21 @@ function Structure({item}:{item:SyntheticStructure}){
           <boxGeometry args={[0.82,0.05,0.05]}/>
           <meshStandardMaterial color="#d5aa60" roughness={0.85}/>
         </mesh>)}
-      </>:<mesh position={[0,0.67,0]} castShadow>
-        <boxGeometry args={[0.82,0.05,0.72]}/>
-        <meshStandardMaterial color="#d5aa60" roughness={0.85}/>
-      </mesh>}
+      </>:item.kind==='solar'?<group>
+        {[-0.22,0.22].map(x=><mesh key={x} position={[x,0.24,-0.03]} castShadow>
+          <boxGeometry args={[0.05,0.36,0.05]}/>
+          <meshStandardMaterial color="#8ba6a4" metalness={0.5} roughness={0.5}/>
+        </mesh>)}
+      </group>:<group>
+        <mesh position={[-0.20,0.18,0]} castShadow receiveShadow>
+          <boxGeometry args={[0.42,0.24,0.58]}/>
+          <meshStandardMaterial color="#ddae8a" roughness={0.9}/>
+        </mesh>
+        <mesh position={[0.23,0.14,0.03]} castShadow receiveShadow>
+          <boxGeometry args={[0.36,0.16,0.48]}/>
+          <meshStandardMaterial color="#e8cdb5" roughness={0.9}/>
+        </mesh>
+      </group>}
       <ConstructionHalo/>
     </group>:<BuildingShell kind={item.kind}/>}
   </group>;
