@@ -107,7 +107,7 @@ export default function Game(){
  }
  return <div className="shell">
   <header className="topbar"><div className="brand"><div className="brand-mark">C<span>·</span>M</div><div><h1>CiviMadrid</h1><p>THE CITY IS YOUR STRATEGY</p></div></div>
-   <div className="headline-status"><span className="status-beacon"/><span>{view==='real'?'OFFICIAL DISTRICT EXPLORE':'ENGINE INTEGRATION'}</span><strong>{view==='real'?'SOURCE-DERIVED M1':'SYNTHETIC M0'}</strong></div>
+   <a className="plain-button" href="/rio.html" style={{color:"inherit",textDecoration:"none"}}>Madrid Río · 3D</a><div className="headline-status"><span className="status-beacon"/><span>{view==='real'?'OFFICIAL DISTRICT EXPLORE':'ENGINE INTEGRATION'}</span><strong>{view==='real'?'SOURCE-DERIVED M1':'SYNTHETIC M0'}</strong></div>
    <div className="mode-toggle" role="group" aria-label="World mode">
     <button type="button" className={view==='real'?'active':''} onClick={()=>setView('real')} aria-pressed={view==='real'}>Real Madrid</button>
     <button type="button" className={view==='synthetic'?'active':''} onClick={()=>setView('synthetic')} aria-pressed={view==='synthetic'}>Play synthetic</button>
