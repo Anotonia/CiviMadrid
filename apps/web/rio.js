@@ -161,8 +161,8 @@ let angle=.52,pitch=.67,zoom=1,panX=0,panY=0;
 function draw(){
   const W=innerWidth,H=innerHeight,mobile=W<=760,small=H<=550;
   const w=W-(mobile&&!small?0:mobile?205:275),h=H-(mobile&&!small?300:170);
-  const x=w*.5+panX,y=h*.51+(mobile?85:94)+panY;
-  const scale=Math.min(w/11.9,h/7.8)*zoom;
+  const x=w*.5+panX,y=h*.49+(mobile?85:94)+panY;
+  const scale=Math.min(w/12.9,h/8.8)*zoom;
   const c=Math.cos(angle),s=Math.sin(angle),a=Math.sin(pitch),b=Math.cos(pitch);
   const ratio=Math.min(devicePixelRatio,2);
   if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){
@@ -247,7 +247,7 @@ plots.forEach((_,i)=>{
 projects.forEach((k,i)=>{
   const button=document.createElement('button');
   button.id='c'+i;
-  button.innerHTML='<b>€'+rules.actionCostKeur[k]+'k</b>'+labels[i]+'<small>'+rules.buildTurns[k]+' 季 · '+['水 +65　电 −14','电 +95','60 户　水 −90　电 −90'][i]+'</small>';
+  button.innerHTML='<b>€'+rules.actionCostKeur[k]+'k</b>'+labels[i]+'<small>'+rules.buildTurns[k]+' 季 · '+['水+65 电−14','电 +95','60户 水电各−90'][i]+'</small>';
   button.onclick=()=>{choice=i;render()};
   $('choices').append(button);
 });

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CiviMadrid · 河畔新城</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#153e39;background:radial-gradient(ellipse at 48% 42%,#fff5cd,#cce8df 65%,#a7d6d4);font:14px system-ui,"Noto Sans CJK SC",sans-serif;overflow:hidden}
+*{box-sizing:border-box}body{min-height:100dvh;margin:0;color:#153e39;background:radial-gradient(ellipse at 48% 42%,#fff5cd,#cce8df 65%,#a7d6d4);font:14px system-ui,"Noto Sans CJK SC",sans-serif;overflow:hidden}
 canvas,#pins{position:fixed;inset:0;width:100%;height:100%;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}#pins{pointer-events:none}
 button,a{font:inherit;color:inherit;cursor:pointer;border:none;background:#fffdf4;border-radius:13px;font-weight:650;padding:11px 15px;text-decoration:none}
 button:hover,a:hover{filter:brightness(.94)}button:active{scale:.97}button:disabled{opacity:.55;cursor:default}
@@ -30,7 +30,7 @@ dialog{max-width:min(440px,93vw);max-height:85dvh;color:inherit;padding:22px}dia
 @media(max-height:700px) and (min-width:761px){.panel{top:94px;max-height:calc(100dvh - 197px);overflow:auto;padding:12px}}
 @media(max-width:760px){
 header,footer,.panel,nav{border-radius:14px;gap:5px}header{inset:8px 8px auto;padding:10px 8px}.brand{display:none}header strong{font-size:15px}small{font-size:10px}header button{padding:9px}
-.panel{inset:auto 8px 76px;width:auto;padding:10px}.panel h2{font-size:15px;margin-bottom:5px}#choices{grid-template-columns:repeat(3,1fr);gap:4px}.choice,.choice.active{padding:6px 4px;font-size:12px}.choice b{float:none;margin-left:4px}
+.panel{inset:auto 8px 76px;width:auto;padding:10px}.panel h2{font-size:15px;margin-bottom:5px}#choices{grid-template-columns:repeat(3,1fr);gap:4px}.choice,.choice.active{padding:6px 4px;font-size:12px}.choice b{display:block;float:none;margin:0}.choice small{letter-spacing:0;font-size:10px}
 #build{padding:9px;margin-top:6px}#detail{font-size:11px;margin-top:5px}footer{inset:auto 8px 8px;padding:8px}footer strong{font-size:12px}#advance{font-size:13px;padding:11px;white-space:nowrap}#journal{font-size:11px;padding-left:6px}#track{gap:1px}#track i{width:5px}nav{bottom:auto;top:75px;left:9px}nav button{font-size:15px;padding:7px 10px}.pin{width:25px;height:25px;font-size:12px}}
 @media(max-height:550px){.panel{width:195px;right:8px;left:auto;top:80px;bottom:78px;overflow:auto}#choices{grid-template-columns:1fr}nav{bottom:90px;top:auto}}
 </style>
