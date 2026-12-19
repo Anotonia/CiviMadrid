@@ -29,7 +29,7 @@ layout(location=1) in vec4 detail;
 uniform vec3 axisX,axisY,eye,center;
 uniform vec2 lens,offset;
 uniform float distanceV;
-uniform int pass;
+uniform highp int pass;
 out vec3 pos,sun;
 out vec4 attr;
 void main(){
@@ -44,7 +44,7 @@ precision highp float;
 in vec3 pos,sun;
 in vec4 attr;
 uniform sampler2D aerial,shadowMap,streets;
-uniform int pass;
+uniform highp int pass;
 uniform float selected,street;
 uniform bool thematic,roadsOn;
 out vec4 outColor;
@@ -273,7 +273,7 @@ function renderer({data,photo}){
   $('sources').innerHTML=`<h2>王宫与曼萨纳雷斯河谷</h2>
   <p>ETRS89 / UTM 30N · EPSG:25830<br>东坐标 437800–440300 m，北坐标 4473400–4475400 m。2026-12-19 为下载日期，各图层采集时间可能不同。</p>
   <h3>建筑与道路 · Ayuntamiento de Madrid</h3>
-  <p>16,501 条分段记录，4,450 个建筑编号。高度来自分段最高点减去建筑基底最低点，不能当作檐口高度或楼层数。修复 ${data.repairs} 个无效多边形后，按轮廓和内院拉伸。窗户、材质和阴影为示意。路网来自 830 条市政道路记录，栅格化至 1 米，局部重叠处显示一条记录。</p>
+  <p>16,501 条分段记录，4,450 个建筑编号。高度来自分段最高点减去建筑基底最低点，不能当作檐口高度或楼层数。修复 ${data.repairs} 个无效多边形后，按轮廓和内院拉伸。窗户、材质和阴影为示意。路网来自 830 条市政道路记录，栅格化至 1 米，均宽由面积和周长推算，并非车道宽度。重叠处显示一条记录。</p>
   <a href="https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=ALTURAS_EDIFICIOS" target="_blank" rel="noopener">市政估高</a>
   <a href="https://sigma.madrid.es/hosted/rest/services/CARTOGRAFIA/ANCHO_MEDIO_VIARIO/MapServer" target="_blank" rel="noopener">道路</a>
   <h3>地形与影像 · IGN / SCNE</h3><p>Obra derivada de MDT05 y PNOA MA · consulta 2026-12-19 · CC BY 4.0 scne.es。5 米地形网格插值，正射影像按 1 米输出，投影至地面和屋顶。桥梁为影像覆盖，未单独重建桥体。地点按钮为近似取景点。此视图不提供开发许可或工程依据。</p>
