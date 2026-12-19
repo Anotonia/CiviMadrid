@@ -32,3 +32,26 @@ for(const [width,height] of [[1440,900],[390,844]]){
     expect(errors).toEqual([]);
   });
 }
+
+test('Río 3D camera, keyboard construction, lighting and project register',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/rio.html');
+  await expect(page.locator('.pin:visible')).toHaveCount(9);
+  await page.locator('#motion').click();
+  await page.keyboard.press('2');
+  await expect(page.locator('#site')).toContainText('2 号地');
+  await page.locator('#focus').click();
+  await page.locator('#c2').click();
+  await page.screenshot({path:'test-results/rio-near.png'});
+  await page.locator('#build').click();
+  await page.locator('#home').click();
+  await page.locator('#queue').click();
+  await expect(page.locator('dialog')).toContainText('住宅街区');
+  await page.keyboard.press('Escape');
+  await page.locator('#night').click();
+  await page.screenshot({path:'test-results/rio-night.png'});
+  await page.locator('#advance').click();
+  await expect(page.locator('#water')).toHaveText('-50');
+  expect(errors).toEqual([]);
+});
