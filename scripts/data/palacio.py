@@ -30,9 +30,18 @@ def terrain():
                 if data[:2] in [b'II',b'MM']:return
         except Exception as e: print(e)
     raise RuntimeError('No valid terrain response')
-layers={'height':'EDIFICIOS_ALTURAS/MapServer/0','roads':'ANCHO_MEDIO_VIARIO/MapServer/0','parks':'CARTO_MAPAS_BASE/MapServer/4','water':'CARTO_MAPAS_BASE/MapServer/1'}
-with concurrent.futures.ThreadPoolExecutor(3) as pool:
-    jobs=[pool.submit(terrain)]+[pool.submit(layer,item) for item in layers.items()]
-    for job in jobs:
-        if job.exception():print('Source unavailable',job.exception())
-
+layers={'height':'EDIFICIOS_ALTURAS/MapServer/0','roads':'ANCHO_MEDIO_VIARIO/MapServer/0'}
+def ortho():
+    base='https://www.ign.es/wms-inspire/pnoa-ma?service=WMS&version=1.3.0&request='
+    get('pnoa.xml',base+'GetCapabilities')
+    for size in (2500,4000):
+        url=base+'GetMap&layers=OI.OrthoimageCoverage&styles=&CRS=EPSG:25830&BBOX='+bbox+'&width='+str(size)+'&height='+str(size*4//5)+'&format=image/jpeg'
+        data=get('pnoa'+str(size)+'.jpg',url)
+        if not data.startswith(b'\xff\xd8'):raise ValueError('not an orthophoto')
+if __name__=='__main__':
+    import sys
+    if '--ortho-only' in sys.argv:ortho()
+    else:
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            jobs=[pool.submit(terrain),pool.submit(ortho)]+[pool.submit(layer,item) for item in layers.items()]
+            for job in jobs:job.result()
