@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('3D world accepts a legal build action and advances the deterministic quarter', async ({page}) => {
   const pageErrors:string[]=[];
   page.on('pageerror',error=>pageErrors.push(error.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   await expect(page.getByRole('heading',{name:'CiviMadrid'})).toBeVisible();
   await expect(page.getByText('SYNTHETIC TERRAIN & GAME ECONOMY')).toBeVisible();
@@ -27,7 +27,7 @@ test('3D world accepts a legal build action and advances the deterministic quart
 });
 
 test('rejects duplicate construction and preserves treasury',async({page})=>{
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   await page.getByRole('button',{name:'Select buildable site'}).click();
   await page.getByRole('button',{name:'Build Water recovery'}).click();
@@ -37,7 +37,7 @@ test('rejects duplicate construction and preserves treasury',async({page})=>{
 });
 
 test('12 quarter loss is visible and prevents any further actions',async({page})=>{
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   for(let turn=0;turn<12;turn++){
     await page.getByRole('button',{name:/ADVANCE QUARTER/}).click();
@@ -51,7 +51,7 @@ test('12 quarter loss is visible and prevents any further actions',async({page})
 });
 
 test('exported replay restores authoritative world and refuses tampered checksum',async({page})=>{
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   await page.getByRole('button',{name:'Select buildable site'}).click();
   await page.getByRole('button',{name:'Build Solar field'}).click();
@@ -76,7 +76,7 @@ test('exported replay restores authoritative world and refuses tampered checksum
 });
 
 test('strategy works across three distinct sites and wins at turn 12',async({page})=>{
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   const next=page.getByRole('button',{name:'Next buildable site'});
   await next.click();
@@ -95,7 +95,7 @@ test('strategy works across three distinct sites and wins at turn 12',async({pag
 });
 
 test('water terrain is excluded from selectable construction and replay cannot bypass the engine',async({page})=>{
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   const selection=page.getByRole('combobox',{name:'Buildable territory'});
   await expect(selection.locator('option[value="syn-7-7"]')).toHaveCount(0);
@@ -114,7 +114,7 @@ test('water terrain is excluded from selectable construction and replay cannot b
 test('official Madrid Explore renders 21 sourced districts with provenance and no buildability',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'2D DISTRICTS'}).click();
   await expect(page.getByTestId('real-madrid-map')).toBeVisible();
   await expect(page.locator('.real-district')).toHaveCount(21);
@@ -128,7 +128,7 @@ test('official Madrid Explore renders 21 sourced districts with provenance and n
 });
 
 test('real district selection is keyboard accessible and does not change synthetic turn state',async({page})=>{
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'2D DISTRICTS'}).click();
   await page.getByRole('button',{name:'Select Barajas official district'}).focus();
   await page.keyboard.press('Enter');
@@ -149,7 +149,7 @@ test('real district selection is keyboard accessible and does not change synthet
 test('sourced Madrid has a real Three.js 3D relief with explicitly schematic heights',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await expect(page.getByRole('button',{name:'3D GEOGRAPHY'})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByTestId('real-madrid-3d')).toBeVisible();
   const canvas=page.locator('.real-model-wrap canvas');
@@ -176,7 +176,7 @@ test('sourced Madrid has a real Three.js 3D relief with explicitly schematic hei
 test('daylight palette uses light surfaces and preserves real/synthetic legibility',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await expect(page.getByTestId('real-madrid-3d')).toBeVisible();
   await expect(page.getByRole('button',{name:'3D GEOGRAPHY'})).toHaveAttribute('aria-pressed','true');
   // Check computed styles, not just CSS declarations, so import/cascade errors fail.
@@ -214,7 +214,7 @@ test('daylight palette uses light surfaces and preserves real/synthetic legibili
 test('Madrid 3D camera presets focus a selected sourced district and reset to overview',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await expect(page.getByTestId('real-madrid-3d')).toBeVisible();
   await page.locator('.real-districts button').filter({hasText:'Barajas'}).click();
   await expect(page.locator('.real-selection h3')).toHaveText('Barajas');
@@ -235,7 +235,7 @@ test('Madrid 3D camera presets focus a selected sourced district and reset to ov
 test('synthetic building under construction updates through authoritative quarter state',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   await page.getByRole('button',{name:'Select buildable site'}).click();
   await page.getByRole('button',{name:'Build Water recovery'}).click();
@@ -257,7 +257,7 @@ test('synthetic building under construction updates through authoritative quarte
 test('decision preview compares three choices without changing treasury or command log',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   await page.getByRole('button',{name:'Select buildable site'}).click();
   const panel=page.getByTestId('decision-preview');
@@ -288,7 +288,7 @@ test('decision preview compares three choices without changing treasury or comma
 });
 
 test('preview discloses an unfinished water facility at the final quarter',async({page})=>{
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   await page.getByRole('button',{name:'Select buildable site'}).click();
   for(let turn=0;turn<11;turn++)await page.getByRole('button',{name:/ADVANCE QUARTER/}).click();
@@ -306,7 +306,7 @@ test('preview discloses an unfinished water facility at the final quarter',async
 test('selected 3D sector shows engine-derived building ghost and synchronized in-world choices',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   await page.getByRole('button',{name:'Select buildable site'}).click();
   const hud=page.getByTestId('world-build-card');
@@ -334,7 +334,7 @@ test('selected 3D sector shows engine-derived building ghost and synchronized in
 test('construction confirmed directly on 3D world consumes budget and visibly progresses',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.goto('/');
+  await page.goto('/classic.html');
   await page.getByRole('button',{name:'Play synthetic'}).click();
   await page.getByRole('button',{name:'Select buildable site'}).click();
   const hud=page.getByTestId('world-build-card');
@@ -355,3 +355,4 @@ test('construction confirmed directly on 3D world consumes budget and visibly pr
   await page.screenshot({path:'test-results/in-world-construction-finished.png',fullPage:true});
   expect(errors).toEqual([]);
 });
+

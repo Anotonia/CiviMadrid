@@ -29,8 +29,9 @@ varying float kind, depthV;
 void main(){
   pos=p;
   if(material>9.5){
-    float dir=material<10.5?1.:-1.;
-    pos.z=mod(pos.z+tick*dir*.42+8.,16.)-8.;
+    float dir=material<40.?1.:-1.;
+    float center=material-(dir>0.?20.:60.);
+    pos.z+=mod(center+tick*dir*.42+8.,16.)-8.-center;
   }
   color=rgb;kind=material;
   sun=vec3((pos.x+.68*pos.y)/16.+.5,(pos.z-.39*pos.y)/16.+.5,.75-pos.y*.14);
@@ -66,7 +67,12 @@ void main(){
   }
   vec3 day=c*mix(vec3(1.05,1.,.94),vec3(.65,.73,.84),shade);
   vec3 dusk=c*vec3(.26,.39,.61)*(1.-shade*.33);
-  if(kind>1.5&&kind<2.5)dusk=vec3(1.,.74,.34);
+  if(kind>1.5&&kind<2.5)dusk=vec3(1.,.79,.4);
+  if(pos.y<.07 && kind<.5){
+    vec2 grid=mod(vec2(abs(pos.x)-.92,pos.z+.45)+.6,1.2)-.6;
+    if(abs(pos.x)>1.05)dusk+=vec3(.39,.21,.045)*exp(-dot(grid,grid)*44.);
+    else dusk+=vec3(.42,.24,.065)*exp(-pow(abs(fract(pos.z+.5)-.5),2.)*52.);
+  }
   if(kind>2.5&&kind<3.5){day=c;dusk=c*.91;}
   vec3 lit=mix(day,dusk,night);
   float fog=smoothstep(distanceV*.42,distanceV*.42+13.,depthV-distanceV*.65);
@@ -82,7 +88,7 @@ for(const name of ['rightV','upV','eyeV','target','lens','offset','distanceV','p
 const attrs=['p','rgb','material'].map(n=>gl.getAttribLocation(program,n));
 attrs.forEach(a=>gl.enableVertexAttribArray(a));
 const surface=gl.createFramebuffer(),depthBuffer=gl.createRenderbuffer(),texture=gl.createTexture();
-const res=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+const res=Math.min(innerWidth<761?1024:1536,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
 gl.bindFramebuffer(gl.FRAMEBUFFER,surface);
 gl.bindTexture(gl.TEXTURE_2D,texture);
 for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
@@ -144,7 +150,7 @@ function tile(x,y,z,w,d,c,m=0){
 const ivory=0xffefcf,glass=0x375364,clay=0xd46441,gold=0xffbd42;
 function tree(x,z,h=.36,y=.035){
   const c=pick([0x66904b,0x88af45,0x427958,0x9dae40,0x4c9352]);
-  const w=h*(rand()<.22?.28:.65);
+  const w=h*(rand()<.22 ? .28:.65);
   box(x,y,z,.034,h*.43,.034,0x785038);
   box(x,y+h*.27,z,w*.63,h*.36,w*.63,c,6,1.58);
   box(x,y+h*.63,z,w,h*.43,w,c,6,.24);
@@ -170,7 +176,7 @@ function apartment(x,z,w,d,f,detail,base=.055){
     box(x,base+h,z,w+.035,.023,d+.035,ivory);
     box(x+.09,base+h+.058,z,.052,.095,.063,c);
   }
-  box(x,base+h+(detail?.023:0),z,w+.03,.085,d+.03,roof,4,.63);
+  box(x,base+h+(detail ? .023:0),z,w+.03,.085,d+.03,roof,4,.63);
 }
 function towers(x,z,index){
   const h=[1.78,2.4,1.99,2.18][index];
@@ -207,7 +213,7 @@ function bridge(z,arch){
     const Z=z+s*.139;
     box(0,.085,Z,2.58,.055,.03,ivory);
     for(let i=-6;i<=6;i++){
-      const x=i*.137,h=arch?.47*(1-(i/6)**2):.035;
+      const x=i*.137,h=arch ? .47*(1-(i/6)**2):.035;
       if(arch){
         box(x,.125,Z,.014,h+.028,.016,0xe7ede8);
         if(i<6)box(x,.125+h,Z,.046,.47*((i/6)**2-((i+1)/6)**2),.04,ivory,4,1,0,.137);
@@ -237,7 +243,14 @@ function district(){
       strip(.61,1.06,.02,0x9fbd63);
       const bank=Z=>river(Z)+s*.505;
       quad([bank(z),-.09,z],[bank(z),.018,z],[bank(z+.25),.018,z+.25],[bank(z+.25),-.09,z+.25],0xc8a67e);
-      if(Math.abs(z)<8&&i%2===0)tree(river(z)+s*.716,z,.22+rand()*.23,.02);
+      if(Math.abs(z)<8&&i%2===0){
+        tree(river(z)+s*.716,z,.22+rand()*.23,.02);
+        if(i%4===0){
+          const X=river(z)+s*.55;
+          box(X,.018,z,.012,.16,.012,0x405053);
+          box(X,.178,z,.038,.057,.038,0xffdd85,6,1,2);
+        }
+      }
     }
     for(let j=-11;j<=11;j++){
       const z=j*1.2;
@@ -246,6 +259,8 @@ function district(){
         const plot=plots.some(([a,b])=>Math.abs(a-x)<.01&&Math.abs(z-b)<.01);
         box(x,0,z,.991,.045,.991,0xe7d2af);
         if(near){
+          box(x+.46,.045,z-.45,.012,.18,.012,0x405053);
+          box(x+.46,.225,z-.45,.051,.035,.051,0xffda85,6,1,2);
           for(let k=-2;k<=2;k++)tile(x+s*.6,.001,z+k*.22,.009,.12,ivory);
           for(let k=-2;k<=2;k++)tile(x+k*.039,.002,z+.55,.02,.095,ivory);
         }
@@ -275,7 +290,7 @@ function district(){
   for(let i=-4;i<=4;i++)bridge(i*3.6+.6,i===0);
   upload(city);
   for(const s of [-1,1])for(const x of [-3.46,-2.26,2.26,3.46])for(let i=0;i<7;i++){
-    const z=i*2.28+rand()*1.23,X=x+s*.047,m=s>0?10:11;
+    const z=i*2.28+rand()*1.23,X=x+s*.047,m=(s>0?20:60)+z;
     box(X,.008,z,.071,.047,.147,pick([0xfffaf0,0xdb4129,0x35526b,0xffb120]),4,1,m);
     box(X,.055,z,.063,.029,.083,0x435369,4,.86,m);
   }
@@ -313,7 +328,15 @@ function facility(x,z,k,ghost){
     apartment(x+.205,z,.343,.57,4,true,.08);
   }
 }
+let layoutKey='';
 function model(){
+  // No mesh uploads or shadow pass for quarters with unchanged geometry.
+  const layout=[selected,choice,status().phase,...plots.map((_,i)=>{
+    const q=world.cells[id(i)];
+    return q.improvement+q.constructionTurnsRemaining;
+  })].join('|');
+  if(layout===layoutKey){draw();return}
+  layoutKey=layout;
   seed=237;
   plots.forEach(([x,z],i)=>{
     const cell=world.cells[id(i)],on=i===selected,free=cell.improvement==='none';
@@ -342,11 +365,11 @@ let last=0,time=0,view,signature='';
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 function draw(){
   const W=innerWidth,H=innerHeight,mobile=W<=760&&H>550;
-  const w=W-(mobile?0:W<800?217:295),h=H-(mobile?300:175);
-  const x=w*.51,y=h*.465+(mobile?95:92);
+  const w=touring?W:W-(mobile?0:W<800?217:295),h=touring?H:H-(mobile?300:175);
+  const x=w*.51,y=touring?h*.53:h*.465+(mobile?95:92);
   const f=Math.max(.94*H,w*.88),D=f/Math.min(w/(mobile?8.7:9.55),h/5.86)/zoom;
   const c=Math.cos(angle),s=Math.sin(angle),a=Math.sin(pitch),b=Math.cos(pitch);
-  const ratio=Math.min(devicePixelRatio,1.7);
+  const ratio=Math.min(devicePixelRatio,1.7,Math.sqrt(2350000/(W*H)));
   const key=[W,H,angle,pitch,zoom,tx,tz,night,selected,log.length,world.turn,choice,sites.count].join();
   if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){
     canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
@@ -364,11 +387,11 @@ function draw(){
   gl.clearColor(...(night?[.16,.24,.39,1]:[1,.91,.77,1]));
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   paint(city);paint(sites);paint(traffic);
-  if(signature===key)return;
+  if(touring||signature===key)return;
   signature=key;view={x,y,c,s,a,b,D,f};
   plots.forEach(([u,v],i)=>{
     const pin=$('p'+i),cell=world.cells[id(i)];
-    const height=cell.constructionTurnsRemaining?.99:({none:i===selected?.52:.16,solar:.29,housing:.88,water_reuse:.46})[cell.improvement];
+    const height=cell.constructionTurnsRemaining ? .99:({none:i===selected ? .52:.16,solar:.29,housing:.88,water_reuse:.46})[cell.improvement];
     const along=s*(u-tx)+c*(v-tz);
     const depth=D-b*along-a*height;
     const px=x+f*(c*(u-tx)-s*(v-tz))/depth,py=y+f*(a*along-b*height)/depth;
@@ -376,10 +399,32 @@ function draw(){
     pin.hidden=depth<=0||px<10||px>w+5||py<65||py>H-(mobile?213:77);
   });
 }
+let touring=false,orbitId=0;
+function tour(){
+  touring=!touring;
+  document.body.classList.toggle('tour',touring);
+  $('tour').textContent=touring?'返回建设':'巡游';
+  if(!touring){
+    cancelAnimationFrame(orbitId);
+    $('home').click();
+    return;
+  }
+  const start=performance.now();
+  function orbit(now){
+    if(!touring)return;
+    const t=(now-start)*.00014;
+    angle=.48+t;pitch=.6+.12*Math.cos(2*t);zoom=1.38+.27*Math.sin(t);
+    tx=Math.sin(t)*.77;tz=Math.cos(t)*1.48;
+    draw();
+    orbitId=requestAnimationFrame(orbit);
+  }
+  orbitId=requestAnimationFrame(orbit);
+}
+$('tour').onclick=tour;
 function frame(now){
   if(!moving)return;
-  if(now-last>48){
-    time+=Math.min(.1,(now-last)/1000);last=now;draw();
+  if(now-last>54){
+    time+=Math.min(.1,(now-last)/1000);last=now;if(!touring)draw();
   }
   requestAnimationFrame(frame);
 }
@@ -436,7 +481,7 @@ canvas.onpointermove=e=>{
   p.x=e.clientX;p.y=e.clientY;
   if(old)zoom=clamp(zoom*span()/old,.78,3.8);
   if(old||e.shiftKey||e.buttons===2){
-    const {D,f,a,c,s}=view,k=D/f*(old?.5:1);
+    const {D,f,a,c,s}=view,k=D/f*(old ? .5:1);
     tx=clamp(tx-k*(dx*c+dy*s/a),-5,5);
     tz=clamp(tz-k*(-dx*s+dy*c/a),-5,5);
   }else{angle+=dx*.008;pitch=clamp(pitch+dy*.005,.42,1.36)}
@@ -449,6 +494,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=e=>{pointers.delete(e.pointerId);tap=false};
 addEventListener('resize',draw);
 addEventListener('keydown',e=>{
+  if(touring){if(e.key==="Escape")tour();return}
   if(dialog.open||e.altKey||e.ctrlKey||e.metaKey)return;
   if(/^[1-9]$/.test(e.key))select(+e.key-1);
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
@@ -505,6 +551,18 @@ projects.forEach((k,i)=>{
   button.onclick=()=>{choice=i;render()};
   $('choices').append(button);
 });
+// Optional spatial objectives, evaluated from completed buildings only.
+// These never change the underlying simulation, victory conditions or replay.
+function banks(){
+  const built=plots.map(([x],i)=>{
+    const q=world.cells[id(i)];
+    return {side:Math.sign(x),type:q.constructionTurnsRemaining?'none':q.improvement};
+  });
+  const missing=side=>projects.filter(k=>!built.some(v=>v.side===side&&v.type===k)).map(nameOf);
+  const west=missing(-1),east=missing(1);
+  const earned=!west.length&&!east.length&&status().servicedHomes>=120&&world.treasuryKeur>=200&&status().phase==='won';
+  return '<h3>双岸新城 · '+(earned?'已获得勋章':'可选挑战')+'</h3><p>通关时两岸各有三类设施，配套 120 户，结余至少 €200k。</p><p>西岸'+(west.length?'缺 '+west.join('、'):'齐备')+'<br>东岸'+(east.length?'缺 '+east.join('、'):'齐备')+'</p>';
+}
 function render(){
   const st=status(),cell=world.cells[id(selected)],active=st.phase==='playing';
   $('cash').textContent=world.treasuryKeur;
@@ -519,7 +577,7 @@ function render(){
   $('journal').textContent=!active?(st.phase==='won'?'河畔新城达标':'建设未达标'):st.shortageStreak?
     '水电短缺 '+st.shortageStreak+'/3 季，尽快补足':pending.length?
     pending.length+' 项施工中 · '+Math.min(...pending.map(c=>c.constructionTurnsRemaining))+' 季后交付首批':
-    st.servicedHomes>=40?'配套达标，保持到第 12 季':'模拟 · 第 12 季为 40 户供足水电';
+    st.servicedHomes>=40?'基本达标 · 工程簿查看双岸挑战':'模拟 · 第 12 季为 40 户供足水电';
   $('advance').textContent=active?'下一季度 →':'查看结果';
   plots.forEach((_,i)=>{
     const p=$('p'+i),q=world.cells[id(i)];
@@ -533,11 +591,11 @@ function render(){
     $('c'+i).setAttribute('aria-pressed',String(choice===i));
   });
   const free=cell.improvement==='none';
-  $('district').textContent=(plots[selected][0]<0?'西岸 · OESTE':'东岸 · ESTE')+'   /   0'+(selected+1);
+  $('district').textContent=(plots[selected][0]<0?'西岸 · 模拟':'东岸 · 模拟')+'   /   0'+(selected+1);
   $('queue').textContent=pending.length?'在建 '+pending.length:'工程簿';
   $('queue').onclick=()=>{
     const rows=Object.values(world.cells).map((q,i)=>q.improvement==='none'?'':'<p>0'+(i+1)+'　'+nameOf(q.improvement)+'　'+(q.constructionTurnsRemaining?'第 '+(world.turn+q.constructionTurnsRemaining)+' 季竣工':'已投用')+'</p>').join('');
-    show('<h2>工程簿</h2>'+(rows||'<p>还没有开工。选中编号地块，比较各项工程竣工后的水电余量。</p>')+'<p>供水 / 需求　'+world.waterSupplyM3PerDay+' / '+world.waterDemandM3PerDay+' m³/日<br>供电 / 需求　'+world.powerSupplyMWhPerDay+' / '+world.powerDemandMWhPerDay+' MWh/日</p>',[['返回']]);
+    show('<h2>工程簿</h2>'+banks()+(rows||'<p>还没有开工。选中编号地块，比较各项工程竣工后的水电余量。</p>')+'<p>供水 / 需求　'+world.waterSupplyM3PerDay+' / '+world.waterDemandM3PerDay+' m³/日<br>供电 / 需求　'+world.powerSupplyMWhPerDay+' / '+world.powerDemandMWhPerDay+' MWh/日</p>',[['返回']]);
   };
   $('site').textContent='河畔 '+(selected+1)+' 号地 · '+(free?'方案预览':nameOf(cell.improvement));
   $('choices').hidden=!free||!active;
@@ -573,7 +631,7 @@ function restart(){
 }
 function report(){
   const s=status();
-  show('<h2>'+(s.phase==='won'?'河畔新城达标':s.shortageStreak>=3?'连续三季水电短缺':'期末目标未完成')+'</h2><p>第 '+world.turn+' 季 · 配套 '+s.servicedHomes+' 户 · 结余 €'+world.treasuryKeur+'k</p><p>水余量 '+signed(s.waterBalanceM3PerDay)+' m³/日，电余量 '+signed(s.powerBalanceMWhPerDay)+' MWh/日</p>',[['查看街区'],['回放',review],['新一局',restart]]);
+  show('<h2>'+(s.phase==='won'?'河畔新城达标':s.shortageStreak>=3?'连续三季水电短缺':'期末目标未完成')+'</h2><p>第 '+world.turn+' 季 · 配套 '+s.servicedHomes+' 户 · 结余 €'+world.treasuryKeur+'k</p><p>水余量 '+signed(s.waterBalanceM3PerDay)+' m³/日，电余量 '+signed(s.powerBalanceMWhPerDay)+' MWh/日</p>'+banks(),[['查看街区'],['回放',review],['新一局',restart]]);
 }
 function review(){
   const commands=log.slice(),end=world;
@@ -595,7 +653,7 @@ $('menu').onclick=()=>show(`<h2>CiviMadrid · 河畔新城</h2>
 <p>点地块编号，再选择项目开工。同季可开工多项。预览包含已排队工程，假设此后不再开工。浅青色建筑为方案预览。拖动旋转，按住 Shift 拖动平移，双指缩放及平移。数字键或方向键选地，Home 复位。</p>
 <p>模拟场景（synthetic） · 街区、预算、水电和住房均为虚构。仅编号空地可开发。模拟引擎 ${world.engineVersion}。</p>
 <p>${storageOK?'本机自动保存 · 种子 '+world.seed:'本机存档不可用或校验失败'}</p>
-<a href="./">返回主界面 / Madrid Explore</a>`,[['继续'],['回放',review],['重新开始',restart]]);
+<a href="./classic.html">原版与 Madrid Explore</a>`,[['继续'],['回放',review],['重新开始',restart]]);
 $('build').onclick=()=>play(command());
 $('advance').onclick=()=>status().phase==='playing'?play(advance):report();
 render();

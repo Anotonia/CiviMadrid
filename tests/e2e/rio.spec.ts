@@ -5,17 +5,17 @@ for(const [width,height] of [[1440,900],[390,844]]){
     const errors:string[]=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.setViewportSize({width,height});
-    await page.goto('/rio.html');
+    test.setTimeout(120000);await page.goto('/');
     const click=(id:string)=>page.locator('#'+id).click();
     const button=(name:string)=>page.getByRole('button',{name,exact:true}).click();
     await expect(page.locator('.pin')).toHaveCount(9);
     await page.screenshot({path:'test-results/rio-'+width+'.png'});
-    await click('right');await click('plus');await click('home');
+    await click('motion');await click('right');await click('plus');await click('home');
     await click('p3');await click('build');
     await click('c1');await click('build');
     await click('c2');await click('build');
     await click('advance');await click('advance');
-    await page.reload();
+    await page.reload();await click('motion');
     await expect(page.locator('#homes')).toHaveText('60 / 40');
     await expect(page.locator('#cash')).toHaveText('700');
     await expect(page.locator('#water')).toHaveText('+15');
@@ -54,4 +54,51 @@ test('Río 3D camera, keyboard construction, lighting and project register',asyn
   await page.locator('#advance').click();
   await expect(page.locator('#water')).toHaveText('-50');
   expect(errors).toEqual([]);
+});
+
+test('Río optional two-bank objective, camera tour and classic link',async({page})=>{
+  test.setTimeout(120000);
+  await page.goto('/');
+  const click=(id:string)=>page.locator('#'+id).click();
+  await click('tour');
+  await expect(page.locator('.panel')).toBeHidden();
+  await page.screenshot({path:'test-results/rio-tour.png'});
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.panel')).toBeVisible();
+  await click('motion');
+  await click('menu');
+  await expect(page.locator('dialog a')).toHaveAttribute('href','./classic.html');
+  await page.keyboard.press('Escape');
+  // East and west each have water, solar and homes. An extra plant serves both.
+  for(const [site,kind] of [[0,0],[1,0],[4,0],[2,1],[3,1],[5,2],[6,2]]){
+    await click('p'+site);await click('c'+kind);await click('build');
+  }
+  await click('advance');await click('advance');
+  await expect(page.locator('#homes')).toHaveText('120 / 40');
+  for(let i=2;i<12;i++)await click('advance');
+  await expect(page.locator('dialog')).toContainText('已获得勋章');
+});
+
+test('Río real-time camera and construction capture',async({browser,baseURL})=>{
+  test.setTimeout(120000);
+  const size={width:1152,height:720};
+  const context=await browser.newContext({baseURL,viewport:size,recordVideo:{dir:'test-results/rio-video',size}});
+  const page=await context.newPage();
+  try{
+    await page.goto('/');
+    const click=(id:string)=>page.locator('#'+id).click();
+    await expect(page.locator('#build')).toBeVisible();
+    await click('tour');
+    await page.waitForTimeout(3800);
+    await click('tour');
+    await click('p3');await click('focus');await click('c2');
+    await page.waitForTimeout(1000);
+    await click('build');await click('home');await click('p3');await click('focus');
+    await page.waitForTimeout(1000);
+    await click('advance');
+    await page.waitForTimeout(1100);
+    await click('home');await click('night');
+    await page.waitForTimeout(1800);
+    await expect(page.locator('#water')).toHaveText('-50');
+  }finally{await context.close()}
 });
