@@ -87,10 +87,10 @@ nav{top:auto;bottom:275px;left:9px}
 .pin{width:25px;height:25px;font-size:12px}
 }
 @media(max-height:550px){.panel{inset:84px 8px 78px auto;width:198px;overflow:auto}#district{display:none}nav{bottom:83px}.views{top:72px}}
-.tour header,.tour footer,.tour .panel,.tour #pins,.tour nav,.tour .views button:not(#tour){display:none}
+.tour #real,.tour header,.tour footer,.tour .panel,.tour #pins,.tour nav,.tour .views button:not(#tour){display:none}
 .tour .views{top:18px}.tour canvas{pointer-events:none}
 @media(max-width:370px){.views button{padding:7px 6px}}
-</style>
+@media(max-width:760px){.views button,.views a{padding:7px 5px;font-size:11px}.views{gap:0}} </style>
 <canvas aria-label="河畔新城三维沙盘，可拖动旋转，滚轮缩放"></canvas><div id="pins"></div>
 <header><div class="brand"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#ffbf52"/><path d="M7 25V12L13 19L18 9L23 19L29 12V25Z" fill="#16383c"/><path d="M7 28H29" stroke="#16383c" stroke-width="2"/></svg><div>Civi<i>Madrid</i><small>MADRID RÍO · 模拟街区</small></div></div>
 <div><small>预算 / 千欧</small><strong id="cash"></strong></div>
@@ -98,7 +98,7 @@ nav{top:auto;bottom:275px;left:9px}
 <div><small>电余量 MWh/日</small><strong id="power"></strong></div>
 <div><small>已配套 / 目标</small><strong id="homes"></strong></div>
 <button id="menu">市政厅 ☰</button></header>
-<div class="views"><button id="tour">巡游</button><button id="focus">近景</button><button id="night">夜景</button><button id="motion"></button><button id="queue"></button></div><nav aria-label="镜头"><button id="left" aria-label="左转">↶</button><button id="minus" aria-label="缩小">−</button><button id="home" aria-label="复位">⌂</button><button id="plus" aria-label="放大">＋</button><button id="right" aria-label="右转">↷</button></nav>
+<div class="views"><a href="./palacio.html" id="real">真实马德里</a><button id="tour">巡游</button><button id="focus">近景</button><button id="night">夜景</button><button id="motion"></button><button id="queue"></button></div><nav aria-label="镜头"><button id="left" aria-label="左转">↶</button><button id="minus" aria-label="缩小">−</button><button id="home" aria-label="复位">⌂</button><button id="plus" aria-label="放大">＋</button><button id="right" aria-label="右转">↷</button></nav>
 <section class="panel"><div id="district"></div><h2 id="site"></h2><div id="choices"></div><div id="detail"></div><button id="build"></button></section>
 <footer><div><strong id="turn"></strong><div id="track"></div></div><div id="journal" aria-live="polite"></div><button id="advance">下一季度 →</button></footer>
 <dialog></dialog>

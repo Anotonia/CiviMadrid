@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CiviMadrid · Palacio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173c3e;background:#e8dfce;font:14px/1.5 system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,nav,aside,footer,dialog,#tools{position:fixed;border-radius:16px;box-shadow:0 6px 26px #23342b2b;background:#fffcf4f7}
+header,nav,footer,#tools{display:flex;align-items:center;gap:6px;padding:7px}
+header{left:18px;right:18px;top:15px;justify-content:space-between;padding:11px 16px;background:#113438f7;color:#fff}
+b{font:700 23px Georgia}i{color:#ffc361}
+small{display:block;font:550 11px/1.6 system-ui;letter-spacing:1px;color:#527271}
+header small{color:#accec6;letter-spacing:1.6px}
+button,a{color:inherit;text-decoration:none;background:transparent;padding:10px 13px;border:0;border-radius:10px;cursor:pointer;font:600 13px system-ui}
+button:hover,a:hover{background:#d6e5db;color:#154238}button[aria-pressed=true],.solid{background:#126554;color:white}
+header a,header button{background:#ffffff1a}
+nav{top:103px;left:18px}aside{right:18px;top:103px;width:232px;padding:17px}
+h2,h3,p{margin:5px 0 10px}h2{font-size:21px}p{font-size:13px}
+#stats{font-weight:650;font-size:15px;line-height:1.8}
+#tools{bottom:76px;left:18px}#tools button{padding:9px 12px}
+footer{bottom:14px;left:18px;right:18px;justify-content:space-between;font-size:11px;padding:10px 15px}
+footer button{padding:3px 6px}
+dialog{max-width:min(94vw,540px);max-height:85dvh;border:0;color:inherit;padding:22px}
+dialog::backdrop{background:#14363874}dialog a{display:inline-block;background:#e0ede5;margin:3px;padding:6px}
+#legend{display:block;font-size:11px;margin-top:8px}#legend span{display:inline-block;vertical-align:middle;width:84px;height:7px;margin:0 7px;background:linear-gradient(to right,#ffe9bb,#e99854,#ac4433,#4e3447)}
+#buttons{display:flex;gap:6px}
+@media(max-width:850px){
+header,nav,aside,footer,#tools{border-radius:12px;left:8px;right:8px}
+header{top:8px;padding:9px}header b{font-size:19px}header small{font-size:9px}
+header #region{display:none}nav{top:74px;padding:4px;justify-content:space-between;gap:1px}
+button,a,#tools button{font-size:12px;padding:8px 7px}
+aside{top:auto;bottom:69px;width:auto;padding:10px 14px}h2{font-size:16px;margin:0 0 5px}
+#stats{font-size:13px}#tips{display:none}#tools{bottom:211px;right:auto;gap:1px;padding:4px}
+footer{font-size:9px;bottom:7px;padding:6px;min-height:53px}footer button{white-space:nowrap}
+}
+@media(max-height:520px){aside{display:none}#tools{bottom:74px}}
+#legend[hidden]{display:none} </style>
+<canvas aria-label="马德里城市三维地图，可旋转和选取建筑"></canvas>
+<header><div><b>Civi<i>Madrid</i></b><small>PALACIO · 实景数据</small></div><div id="region">马德里 · 王宫与河谷　/　只读探索</div><div id="buttons"><button id="info">数据来源</button><a href="./" id="game">模拟建设 ↗</a></div></header>
+<nav aria-label="地点"></nav>
+<aside aria-live="polite"><small id="sub">MADRID · 3D</small><h2 id="title">正在载入街区…</h2><div id="stats"></div><div id="legend" hidden>低 <span></span> 高 · 估算楼高</div><p id="tips">点选建筑查看市政估高。拖动旋转，按住 Shift 拖动平移。支持滚轮和双指缩放。</p></aside>
+<div id="tools"><button id="home">复位</button><button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">＋</button><button id="top">俯视</button><button id="height">楼高</button><button id="roads">路网</button><button id="orbit">环绕</button></div>
+<footer><div id="credit">Ayuntamiento de Madrid · Obra derivada de MDT05 y PNOA MA · consulta 19/12/2026 · CC BY 4.0 scne.es</div><button id="about">图层说明</button></footer>
+<dialog><div id="sources"></div><button class="solid" id="close">返回地图</button></dialog>
+<script type="module" src="./palacio.js"></script>
+</html>
