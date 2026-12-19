@@ -24,7 +24,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await click('西班牙广场');await click('楼高');await capture('height');
     await click('楼高');await click('塞戈维亚桥');await capture('bridge');
     await click('路网');await click('全景');await capture('roads');
-    await click('数据来源');await expect(page.locator('dialog')).toContainText('16,501');
+    await click('数据来源');await expect(page.locator('dialog[open]:has(#sources)')).toContainText('16,501');
     await click('返回地图');
     await page.locator('#game').click();await expect(page.locator('#build')).toBeVisible();
     expect(errors).toEqual([]);

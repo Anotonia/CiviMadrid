@@ -124,7 +124,7 @@ function bridgeGeometry(dynamic,plan=0,phase=0){
         round(x,587.15-.48*Math.cos(a),z,.48*Math.sin(a),.48*Math.sin(b),.48*(Math.cos(a)-Math.cos(b)),granite);
       }
     }
-    box(0,584.65,0,171,.47,30.5,cream);
+    if(s===1)box(0,584.65,0,171,.47,30.5,cream);
     box(0,585.12,s*12.98,172,.2,4.24,0xdccbb3);
     box(0,585.2,s*14.8,171,.98,.46,granite);
     box(0,586.18,s*14.8,171,.16,.68,cream);
@@ -134,8 +134,22 @@ function bridgeGeometry(dynamic,plan=0,phase=0){
       round(x,590.44,s*11.52,.41,.045,.36,0x243633,4);
     }
   }
-  box(0,585.1,0,179,.11,21.8,slate);
-  box(0,585.21,0,176,.075,.34,cream);
+  // Taper the approach slabs into the sampled banks, including the side faces.
+  for(const s of [-1,1]){
+    const a=85.5*s,b=106*s;
+    for(const [z1,z2,lift,col] of [[-15,-10.9,.12,0xdccbb3],[-10.9,10.9,0,slate],[10.9,15,.12,0xdccbb3]]){
+      const A=[a,585.21+lift,z1],B=[a,585.21+lift,z2];
+      const C=[b,583.8+lift,z2],D=[b,583.8+lift,z1];
+      quad(A,B,C,D,col);
+      quad(A,D,[b,577,z1],[a,577,z1],granite,.8);
+      quad(B,C,[b,577,z2],[a,577,z2],granite,.87);
+    }
+    for(const z of [-6.9,-3.5,0,3.5,6.9]){
+      quad([a,585.23,z],[a,585.23,z+.13],[b,583.82,z+.13],[b,583.82,z],cream);
+    }
+  }
+  box(0,585.1,0,171,.11,21.8,slate);
+  box(0,585.21,0,171,.075,.34,cream);
   for(const z of [-6.9,-3.5,3.5,6.9])for(let x=-84;x<86;x+=6)box(x,585.211,z,3,.014,.12,cream);
   return new Float32Array(v);
 }
@@ -185,7 +199,8 @@ void main(){
     float dx=pos.x+382.;
     float dz=pos.z-439.-dx*.028;
     if(abs(dx)<75. && abs(dz)<15.6){
-      color=vec3(.185,.39,.39)+.032*sin(pos.x*1.6+pos.z*2.7);
+      float water=abs(dx)<24.?1.:.68;
+      color=mix(vec3(.30,.34,.25),vec3(.135,.28,.28),water)+.018*sin(pos.x*1.6+pos.z*2.7);
       road=0.;
     }
     if(thematic)color=mix(color,vec3(.8,.83,.76),.68);
