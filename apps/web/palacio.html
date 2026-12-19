@@ -35,7 +35,33 @@ aside{top:auto;bottom:69px;width:auto;padding:10px 14px}h2{font-size:16px;margin
 footer{font-size:9px;bottom:7px;padding:6px;min-height:53px}footer button{white-space:nowrap}
 }
 @media(max-height:520px){aside{display:none}#tools{bottom:74px}}
-#legend[hidden]{display:none} </style>
+#legend[hidden]{display:none} 
+#dispatch{display:none;position:fixed;right:18px;top:104px;width:309px;max-height:calc(100dvh - 185px);overflow:auto;padding:17px;background:#fffdf6f7;box-shadow:0 6px 26px #162b3140;border-radius:16px}
+.crossing aside{display:none}.crossing #dispatch{display:block}
+#dispatch h2{font-size:19px;margin:6px 0}
+#dispatch p{margin:5px 0;font-size:12px}
+#dispatch button{font-size:12px;background:#e4ece6;padding:8px 7px}
+#dispatch button[aria-pressed=true],#dispatch .solid{background:#11604f;color:white}
+#dispatch button:disabled{opacity:.42;cursor:default}
+#dispatch #decide{background:#ffbf52;color:#16383c;padding:10px;width:100%;margin:7px 0}
+#policies{display:flex;gap:4px;margin:10px 0;justify-content:space-between}
+#policies[hidden]{display:none}
+#forecast{background:#e5efea;padding:9px;border-radius:8px;font-size:13px;font-weight:650}
+#round{font-size:13px;color:#226655;font-weight:700}
+#dispatch .actions{display:flex;justify-content:space-between}
+@media(max-width:850px){
+#dispatch{inset:auto 8px 68px;width:auto;max-height:40dvh;padding:10px 12px}
+#dispatch h2{font-size:15px;display:inline}
+#dispatch small{display:inline;margin-right:8px}
+#dispatch button{padding:6px 8px;font-size:11px}
+#dispatch #decide{padding:7px;margin:5px 0}
+#dispatch p{margin:2px 0;font-size:11px}
+#forecast{padding:5px 8px;font-size:12px}
+#policies{margin:5px 0;justify-content:start}
+.crossing #tools{bottom:auto;top:125px}
+}
+@media(max-height:550px){#dispatch{left:auto;width:260px;max-height:calc(100dvh - 145px);top:76px;bottom:auto}.crossing #tools{top:auto;bottom:72px}}
+</style>
 <canvas aria-label="马德里城市三维地图，可旋转和选取建筑"></canvas>
 <header><div><b>Civi<i>Madrid</i></b><small>PALACIO · 实景数据</small></div><div id="region">马德里 · 王宫与河谷　/　只读探索</div><div id="buttons"><button id="info">数据来源</button><a href="./" id="game">模拟建设 ↗</a></div></header>
 <nav aria-label="地点"></nav>
@@ -43,5 +69,20 @@ footer{font-size:9px;bottom:7px;padding:6px;min-height:53px}footer button{white-
 <div id="tools"><button id="home">复位</button><button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">＋</button><button id="top">俯视</button><button id="height">楼高</button><button id="roads">路网</button><button id="orbit">环绕</button></div>
 <footer><div id="credit">Ayuntamiento de Madrid · Obra derivada de MDT05 y PNOA MA · consulta 19/12/2026 · CC BY 4.0 scne.es</div><button id="about">图层说明</button></footer>
 <dialog><div id="sources"></div><button class="solid" id="close">返回地图</button></dialog>
+
+<section id="dispatch" aria-label="桥梁交通模拟">
+<small>SEGOVIA · 模拟</small><h2>三轮过桥调度</h2>
+<div id="round"></div><p id="demand"></p><p id="carry"></p>
+<div id="policies"></div><p id="summary"></p>
+<div id="forecast" aria-live="polite"></div><button id="decide"></button>
+<div class="actions"><button id="arch">桥侧</button><button id="pause">暂停</button><button id="undo">撤销</button><button id="again">重开</button><button id="rules">规则</button></div>
+</section>
+<dialog id="guide"><h2>三轮过桥调度</h2>
+<p>你有 3 点调度预算。每轮选择一种方案，按钮数字是本轮花费。小客车乘员和公交乘客分别排队，余量不能互换。上一轮滞留的人会加入下一轮。</p>
+<p>每轮结束把两队剩余人数计入累计滞留人次。连续等待两轮的人会计两次。三轮累计不超过 300 人次即达标。</p>
+<h3>新增需求 · 小客车 / 公交</h3><p>早高峰 900 / 180　午间 420 / 820　散场 650 / 650</p>
+<h3>单轮可送达上限 · 人</h3><p>混行 740 / 400　小客车优先 940 / 200　公交优先 500 / 950</p>
+<p>桥体为示意复原，需求、容量与预算均为虚构。车辆展示所选方案的相对密度和速度，未按人数逐辆模拟。暂停只停止车流。进度限本次页面，河畔建设存档独立。</p>
+<button id="guideClose" class="solid">继续调度</button></dialog>
 <script type="module" src="./palacio.js"></script>
 </html>
